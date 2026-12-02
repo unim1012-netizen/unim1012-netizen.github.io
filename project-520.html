@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>520打卡小程序 · 产品设计</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+<style>
+  :root{
+    --ink:#1c1c1e; --muted:#7a7a80; --line:#e5e3df; --paper:#f6f5f2;
+    --brand:#5E6FE0; --brand2:#4A61C1;
+    --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    --serif:"Noto Serif SC","Songti SC",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{padding:64px 32px 80px}
+  .wrap{max-width:1120px;margin:0 auto}
+
+  /* ---------- 页头 ---------- */
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:22px}
+  h1{font-family:var(--serif);font-size:40px;line-height:1.35;font-weight:600;letter-spacing:-.01em;max-width:16em}
+  .lede{margin-top:18px;font-size:16px;line-height:1.9;color:#4a4a4f;max-width:34em}
+  .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font-size:12.5px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:#55555a;background:#fff}
+
+  /* ---------- 主区 ---------- */
+  .stage{display:grid;grid-template-columns:420px 1fr;gap:72px;margin-top:64px;align-items:start}
+
+  .phone-col{position:sticky;top:40px}
+  .device{
+    width:375px;height:812px;border-radius:38px;background:#fff;position:relative;
+    overflow:hidden;box-shadow:0 0 0 9px #1b1b1d,0 0 0 10px #37373a,0 34px 70px -26px rgba(24,26,52,.42);
+  }
+  .tip{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.8;max-width:375px}
+  .tip b{color:#3a3a3f;font-weight:500}
+
+  /* ---------- 屏幕通用 ---------- */
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;background:#EDF0FD}
+  .screen.on{display:flex}
+  .nav{height:58px;flex:none;background:linear-gradient(90deg,#5E74E6,#4A61C1);display:flex;align-items:center;justify-content:center;position:relative}
+  .nav h2{font-size:17px;font-weight:600;color:#fff;letter-spacing:.02em}
+  .capsule{position:absolute;right:14px;top:13px;width:87px;height:32px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;gap:7px}
+  .capsule i{width:4px;height:4px;border-radius:50%;background:#fff;display:block}
+  .capsule .sep{width:1px;height:15px;background:rgba(255,255,255,.45)}
+  .capsule .bar{width:12px;height:2px;border-radius:1px;background:#fff}
+  .capsule .ring{width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center}
+  .capsule .ring::after{content:"";width:5px;height:5px;border-radius:50%;background:#fff}
+  .back{position:absolute;left:16px;top:18px;color:#fff;font-size:20px;line-height:1;cursor:pointer;user-select:none;opacity:.9}
+  .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .body::-webkit-scrollbar{width:0}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{flex:none;height:51px;background:#fff;border-top:1px solid #F0F0F0;display:flex}
+  .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-size:10px;color:#666}
+  .tb .ic{font-size:17px;line-height:1}
+  .tb.on{color:#34BFA0;font-weight:600}
+
+  /* ---------- 动态页 ---------- */
+  .hero{margin:14px 15px 0;border-radius:16px;padding:16px 14px 20px;background:linear-gradient(150deg,#6A76EC 0%,#6159C8 52%,#7B63B8 100%);color:#fff;box-shadow:0 10px 24px -12px rgba(80,84,180,.55)}
+  .week{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;opacity:.95}
+  .week .d{display:flex;flex-direction:column;align-items:center;gap:4px;width:33px}
+  .week .d .w{opacity:.75;font-size:10px}
+  .week .d .n{font-size:19px;font-weight:600}
+  .week .d.today .n{color:#FFD666;position:relative}
+  .week .d.today .n::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#54E3A1}
+  .stats{margin-top:16px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;background:rgba(255,255,255,.14);border-radius:12px;padding:12px 6px}
+  .st{text-align:center}
+  .st .v{font-size:19px;font-weight:700;line-height:1.2}
+  .st .k{font-size:10.5px;opacity:.82;margin-top:2px}
+  .slogan{margin-top:18px;text-align:center;font-style:italic;font-size:13px;line-height:2.1;opacity:.85;letter-spacing:.03em}
+
+  .sec{margin:18px 15px 8px;font-size:13px;font-weight:600;color:#3a3a3f}
+  .feed{margin:0 15px 16px;display:flex;flex-direction:column;gap:10px}
+  .fc{background:#fff;border-radius:14px;padding:14px 14px 10px}
+  .fc .date{text-align:center;font-size:11.5px;color:#a5a5ac;margin-bottom:10px}
+  .fc .u{display:flex;align-items:center;gap:9px}
+  .fc .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:#F1F0EA}
+  .fc .nm{font-size:13.5px;font-weight:600;color:#2d2d2f}
+  .fc .tm{font-size:10.5px;color:#a5a5ac;margin-top:2px}
+  .fc .fire{margin-left:auto;font-size:10.5px;color:#E8590C;background:#FFF3E3;border-radius:999px;padding:3px 8px}
+  .tags{display:flex;gap:7px;margin:10px 0 9px}
+  .tag{font-size:11px;padding:4px 9px;border-radius:7px}
+  .tag.w{background:#E2F4E4;color:#2C7A3F}
+  .tag.e{background:#E0F0FF;color:#2A6CA8}
+  .fc .txt{font-size:12.5px;line-height:1.75;color:#41414a;background:#FAFAF8;border-radius:9px;padding:10px 11px}
+  .fc .acts{display:flex;gap:8px;margin-top:10px}
+  .act{font-size:11px;color:#8a8a90;background:#F6F6F4;border-radius:999px;padding:5px 11px;cursor:pointer;border:none;font-family:var(--sans)}
+  .act:hover{background:#EDEDEA;color:#4a4a4f}
+  .act.enc{background:#EEF0FF;color:#4E5AC8}
+  .act.enc:hover{background:#E3E6FF}
+
+  /* ---------- 打卡页 ---------- */
+  .sheet{margin:14px 15px;background:#fff;border-radius:14px;padding:22px 21px 20px}
+  .streak{text-align:center;margin-bottom:6px}
+  .streak .big{font-size:34px;font-weight:700;color:#F07000;line-height:1.1}
+  .streak .big em{font-size:16px;font-weight:600;font-style:normal;margin-left:4px}
+  .streak .fire{font-size:24px;vertical-align:-3px;margin-right:6px}
+  .streak .sub{font-size:13px;color:#999;margin-top:8px}
+  .row{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+  .row .lb{font-size:15px;font-weight:600;color:#2D2D2D}
+  .hintchip{font-size:11.5px;color:#888;background:#F3F3F3;border-radius:8px;padding:4px 9px}
+  .field{height:44px;background:#F7F7F7;border-radius:10px;display:flex;align-items:center;padding:0 14px;gap:8px}
+  .field input{flex:1;border:none;background:transparent;font-size:15px;font-family:var(--sans);color:#2D2D2D;outline:none}
+  .field input::placeholder{color:#707070}
+  .field .unit{font-size:15px;color:#2D2D2D}
+  .stepper{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;padding:0 8px}
+  .cir{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;user-select:none;border:none}
+  .cir.minus{background:#EFEFEF;color:#2B2B2B}
+  .cir.minus:active{transform:scale(.96)}
+  .cir.plus{background:linear-gradient(180deg,#6A5FCE,#5B51B4);color:#fff;font-weight:600}
+  .cir.plus:active{transform:scale(.96)}
+  .num{font-size:34px;font-weight:700;color:#2D2D2D;font-variant-numeric:tabular-nums}
+  .muted{text-align:center;font-size:12.5px;line-height:1.9;color:#B0B0B0}
+  .muted .d{color:#707070}
+  .ta{height:114px;background:#F7F7F7;border-radius:10px;padding:12px}
+  .ta textarea{width:100%;height:100%;border:none;background:transparent;resize:none;font-size:15px;font-family:var(--sans);color:#2D2D2D;outline:none;line-height:1.6}
+  .ta textarea::placeholder{color:#707070}
+  .swrow{display:flex;align-items:center;justify-content:space-between;margin:20px 0 24px}
+  .swrow .lb{font-size:15px;font-weight:600}
+  .sw{width:51px;height:31px;border-radius:15.5px;background:#6559C9;position:relative;cursor:pointer;transition:background .18s}
+  .sw.off{background:#E6E6E6}
+  .sw::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;right:2px;transition:right .18s}
+  .sw.off::after{right:22px}
+  .btn{width:100%;height:58px;border:none;border-radius:12px;background:linear-gradient(90deg,#5E70E0,#5D64CF);color:#fff;font-size:17px;font-weight:600;font-family:var(--sans);cursor:pointer;letter-spacing:.02em}
+  .btn:active{transform:translateY(1px)}
+
+  /* ---------- 排行榜 ---------- */
+  .dims{display:flex;gap:4px;background:#fff;padding:10px 12px;justify-content:space-between}
+  .dm{flex:1;text-align:center;font-size:13px;color:#55555c;padding:8px 0;border-radius:999px;cursor:pointer;user-select:none}
+  .dm.on{background:linear-gradient(90deg,#6E63D4,#5C54C4);color:#fff;font-weight:600}
+  .rbn{background:#F2F0FF;color:#5A55B8;font-size:12px;text-align:center;padding:9px}
+  .podium{background:#fff;padding:18px 10px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end}
+  .pd{text-align:center}
+  .pd .av{width:64px;height:64px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:28px;background:#F1F0EA;border:2px solid #fff;box-shadow:0 0 0 2px #EDEDEA}
+  .pd.first .av{width:74px;height:74px;font-size:32px;box-shadow:0 0 0 3px #F5D78E}
+  .pd .rk{font-size:14px;margin-top:6px}
+  .pd .nm{font-size:12.5px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .pd .vl{font-size:12px;color:#5B63D8;margin-top:2px}
+  .list{background:#fff;margin-top:10px;padding:8px 0}
+  .li{display:flex;align-items:center;gap:11px;padding:12px 16px}
+  .li .no{width:16px;font-size:13px;color:#a5a5ac;text-align:center}
+  .li .av{width:36px;height:36px;border-radius:50%;background:#F1F0EA;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .li .info{flex:1;min-width:0}
+  .li .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li .sb{font-size:11px;color:#a5a5ac;margin-top:2px}
+  .li .vl{font-size:15px;font-weight:600;color:#5B63D8;font-variant-numeric:tabular-nums}
+  .li.me{background:#EEEBFF}
+  .note{text-align:center;font-size:11px;color:#a5a5ac;padding:14px}
+
+  /* ---------- 我的 ---------- */
+  .prof{margin:14px 15px 0;border-radius:16px;background:linear-gradient(150deg,#6F79EC,#5B52C6);padding:22px 0 24px;text-align:center;color:#fff}
+  .prof .av{width:76px;height:76px;border-radius:50%;margin:0 auto;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}
+  .prof .nm{font-size:17px;font-weight:700;margin-top:10px}
+  .prof .rl{font-size:11.5px;opacity:.9;margin-top:5px}
+  .prof .motto{margin:14px auto 0;font-size:12px;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 16px;width:max-content;max-width:80%}
+  .nums{margin:10px 15px 0;background:#fff;border-radius:14px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:14px 4px}
+  .nums .n{text-align:center}
+  .nums .n .v{font-size:19px;font-weight:700;color:#5B63D8;font-variant-numeric:tabular-nums}
+  .nums .n .k{font-size:10.5px;color:#9a9aa0;margin-top:3px}
+  .duo{margin:10px 15px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duo .b{background:#fff;border-radius:14px;padding:16px;text-align:center;font-size:13.5px;font-weight:600;cursor:pointer}
+  .duo .b:active{background:#FAFAF8}
+  .cal{margin:10px 15px 16px;background:#fff;border-radius:14px;padding:16px 14px}
+  .cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cal .hd .m{font-size:15px;font-weight:700}
+  .cal .hd .lg{display:flex;gap:10px;font-size:10.5px;color:#8a8a90}
+  .cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 0;font-size:12px;text-align:center}
+  .cal .wk{color:#b0b0b6;font-size:11px}
+  .cal .day{padding:6px 0;color:#2d2d2f;border-radius:8px}
+  .cal .day.done{color:#fff;background:#D8D9F2}
+  .cal .day.tdy{border:1px solid #5B63D8;color:#5B63D8;font-weight:600}
+
+  /* ---------- 徽章 ---------- */
+  .bhead{margin:16px 15px 8px;display:flex;align-items:baseline;justify-content:space-between}
+  .bhead .t{font-size:14px;font-weight:700}
+  .bhead .c{font-size:13px;color:#5B63D8;font-weight:600}
+  .badges{margin:0 15px 16px;background:#fff;border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+  .bd{text-align:center;padding:8px 2px;border-radius:10px}
+  .bd .ic{font-size:22px;line-height:1.2}
+  .bd .nm{font-size:11px;font-weight:600;margin-top:4px;color:#2d2d2f}
+  .bd .ds{font-size:9.5px;color:#b0b0b6;margin-top:2px}
+  .bd.on{background:#F2F0FF}
+  .bd.on .nm{color:#5B55C0}
+
+  /* ---------- 历史 ---------- */
+  .hist{padding:14px 15px 20px;display:flex;flex-direction:column;gap:10px}
+  .hc{background:#fff;border-radius:14px;padding:14px}
+  .hc .d{font-size:15px;font-weight:700}
+  .hc .r{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .hc .tm{margin-left:auto;font-size:11px;color:#a5a5ac}
+  .hc .t{font-size:12.5px;color:#41414a;line-height:1.75;margin-top:9px;background:#FAFAF8;border-radius:9px;padding:10px 11px}
+
+  /* ---------- 文档列 ---------- */
+  .doc section{padding:0 0 6px;margin-bottom:52px}
+  .doc .num{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:#b3b1ab;margin-bottom:12px}
+  .doc h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.5;margin-bottom:16px;letter-spacing:-.005em}
+  .doc p{font-size:14.5px;line-height:2;color:#45454a;margin-bottom:14px}
+  .doc p b{font-weight:600;color:#1c1c1e}
+  .qlist{border-left:2px solid var(--line);padding-left:18px;margin:20px 0}
+  .qlist div{font-size:14.5px;line-height:1.95;color:#55555a;margin-bottom:10px}
+  .qlist div b{color:#1c1c1e;font-weight:600}
+
+  .toc{display:flex;flex-wrap:wrap;gap:9px 26px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:#8a8a90}
+  .toc a{color:inherit;text-decoration:none;letter-spacing:.02em}
+  .toc a:hover{color:#4a52b8}
+  .toc a b{font-family:var(--serif);font-weight:500;color:#b3b1ab;margin-right:7px}
+
+  .mech{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .m{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .m .h{display:flex;align-items:baseline;gap:10px}
+  .m .h .i{font-family:var(--serif);font-size:12px;color:#b3b1ab}
+  .m .h .t{font-size:15px;font-weight:600;letter-spacing:.01em}
+  .m .d{font-size:13.5px;line-height:1.9;color:#5d5d63;margin-top:10px}
+  .m .d em{font-style:normal;color:#4a52b8;font-weight:500}
+  .m .rw{display:grid;grid-template-columns:46px 1fr;gap:12px;margin-top:9px;font-size:12.5px;line-height:1.85;color:#5d5d63}
+  .m .rw .k{font-size:10.5px;letter-spacing:.1em;color:#a9a7b2;padding-top:2px}
+
+  .pr{padding:20px 0;border-top:1px solid #eceae6}
+  .pr:first-of-type{border-top:none;padding-top:4px}
+  .pr .t{font-size:14.5px;font-weight:600;line-height:1.7;margin-bottom:9px}
+  .pr .t span{font-family:var(--serif);font-weight:500;color:#b3b1ab;margin-right:9px}
+  .pr p{font-size:13.5px;line-height:1.95;color:#55555a;margin-bottom:0}
+
+  .spec{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:13px}
+  .spec th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.1em;color:#9a9aa0;padding:0 0 9px;border-bottom:1px solid var(--line)}
+  .spec td{padding:11px 0;border-bottom:1px solid #f0eeea;vertical-align:top;line-height:1.75;color:#4a4a4f}
+  .spec td:first-child{width:92px;padding-right:18px;font-weight:600;color:#1c1c1e;white-space:nowrap}
+  .spec td:last-child{color:#6a6a70}
+  .spec.narrow td:first-child{width:64px}
+
+  .tl{position:relative;margin-top:8px;padding-left:22px}
+  .tl::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--line)}
+  .it{position:relative;margin-bottom:26px}
+  .it::before{content:"";position:absolute;left:-22px;top:5px;width:9px;height:9px;border-radius:50%;background:#fff;border:1.5px solid #5B63D8}
+  .it .who{font-size:11px;letter-spacing:.12em;color:#9a9a9f;margin-bottom:6px}
+  .it .h{font-size:15px;font-weight:600;line-height:1.6;margin-bottom:7px}
+  .it .b{font-size:13.5px;line-height:1.95;color:#5d5d63}
+  .it .b em{font-style:normal;color:#4a52b8;font-weight:500}
+
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:22px 0}
+  .kpi div{background:#fff;padding:20px 18px}
+  .kpi .v{font-family:var(--serif);font-size:26px;font-weight:600}
+  .kpi .k{font-size:11.5px;color:#8a8a90;margin-top:6px}
+
+  .try{background:#fff;border:1px dashed #d5d3ce;border-radius:14px;padding:18px 20px 6px;margin-top:10px}
+  .try div{font-size:13.5px;line-height:1.9;color:#55555a;margin-bottom:12px;display:flex;gap:10px}
+  .try div span{flex:none;font-family:var(--serif);color:#b3b1ab}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:22px;font-size:12px;line-height:2;color:#9a9a9f;max-width:860px}
+
+  /* ---------- toast ---------- */
+  .toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(28,28,30,.92);color:#fff;font-size:13px;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;max-width:280px;text-align:center;line-height:1.6;z-index:9}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1000px){
+    body{padding:40px 20px 60px;overflow-x:hidden}
+    .stage{grid-template-columns:minmax(0,1fr);gap:40px;margin-top:40px}
+    .phone-col{position:static;transform:scale(.92);transform-origin:top left}
+    h1{font-size:30px;max-width:100%}
+    .lede,footer{max-width:100%}
+    .tip{max-width:100%}
+  }
+  @media (max-width:560px){
+    h1{font-size:25px;line-height:1.45}
+    .lede{font-size:15px}
+    .phone-col{transform:scale(.86);transform-origin:top left}
+    .kpi{grid-template-columns:1fr}
+    .kpi div{padding:16px 18px}
+    .num{font-size:13px}
+    .spec td:first-child{width:62px;padding-right:10px;white-space:normal;font-weight:600}
+    .spec{font-size:12.5px}
+    .spec th{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 页头 ================= -->
+  <div class="eyebrow">产品说明</div>
+  <h1>520打卡小程序</h1>
+  <p class="lede">一个运行在微信内的小程序，供一个 22 人的师门做每日读写与体能打卡。成员每天记录当天写作的字数和体能锻炼的次数，这些记录会被同门看到，也会累积成各自的进度。</p>
+  <div class="meta">
+    <span class="chip">产品负责人 · 独立设计</span>
+    <span class="chip">2026.09 — 2026.12</span>
+    <span class="chip">师门 22 人</span>
+    <span class="chip">累计打卡 900+ 天</span>
+  </div>
+
+  <nav class="toc">
+    <a href="#p1"><b>01</b>产品说明</a>
+    <a href="#p2"><b>02</b>产品设计思路</a>
+    <a href="#p3"><b>03</b>产品迭代经历</a>
+    <a href="#p4"><b>04</b>产品效果</a>
+  </nav>
+
+  <div class="stage">
+
+    <!-- ================= 手机 ================= -->
+    <div class="phone-col">
+      <div class="device">
+
+        <!-- 动态 -->
+        <section class="screen on" id="s-feed">
+          <div class="nav"><h2>团队动态</h2><div class="capsule"><i></i><i></i><i></i><span class="sep"></span><span class="bar"></span><span class="ring"></span></div></div>
+          <div class="body">
+            <div class="hero">
+              <div class="week">
+                <div class="d"><span class="w">日</span><span class="n">29</span></div>
+                <div class="d"><span class="w">一</span><span class="n">30</span></div>
+                <div class="d today"><span class="w">二</span><span class="n">1</span></div>
+                <div class="d"><span class="w">三</span><span class="n">2</span></div>
+                <div class="d"><span class="w">四</span><span class="n">3</span></div>
+                <div class="d"><span class="w">五</span><span class="n">4</span></div>
+                <div class="d"><span class="w">六</span><span class="n">5</span></div>
+              </div>
+              <div class="stats">
+                <div class="st"><div class="v" id="stat-today">0</div><div class="k">今日打卡</div></div>
+                <div class="st"><div class="v">21</div><div class="k">学生人数</div></div>
+                <div class="st"><div class="v" id="stat-rate">0%</div><div class="k">完成率</div></div>
+                <div class="st"><div class="v" style="font-size:17px">💬</div><div class="k">消息</div></div>
+              </div>
+              <div class="slogan">writing is thinking.<br>thinking is training.<br>training is being.</div>
+            </div>
+            <div class="sec">📋 打卡动态</div>
+            <div class="feed" id="feed"></div>
+          </div>
+          <div class="tabbar">
+            <div class="tb on" data-tab="feed"><div class="ic">◐</div>动态</div>
+            <div class="tb" data-tab="checkin"><div class="ic">✋</div>打卡</div>
+            <div class="tb" data-tab="rank"><div class="ic">▮▮</div>排行</div>
+            <div class="tb" data-tab="me"><div class="ic">👤</div>我的</div>
+          </div>
+        </section>
+
+        <!-- 打卡 -->
+        <section class="screen" id="s-checkin">
+          <div class="nav"><h2>每日打卡</h2><div class="capsule"><i></i><i></i><i></i><span class="sep"></span><span class="bar"></span><span class="ring"></span></div></div>
+          <div class="body">
+            <div class="sheet">
+              <div class="streak">
+                <div class="big"><span class="fire">🔥</span><span id="ck-streak">0</span><em>天连胜</em></div>
+                <div class="sub">💪 开始新的征程！</div>
+              </div>
+
+              <div class="row"><div class="lb">✍️ 今日文字字数</div><div class="hintchip">至少500字</div></div>
+              <div class="field"><input id="in-words" type="number" inputmode="numeric" placeholder="输入今天的字数"><span class="unit">字</span></div>
+
+              <div class="row"><div class="lb">💪 体能锻炼次数</div><div class="hintchip">至少20次</div></div>
+              <div class="stepper">
+                <button class="cir minus" id="minus">−</button>
+                <div class="num" id="ex-num">0</div>
+                <button class="cir plus" id="plus">+</button>
+              </div>
+              <div class="muted">点击数字可直接输入<br><span class="d" id="gap">还差20次</span></div>
+
+              <div class="row" style="margin-top:22px"><div class="lb">📝 今日心得（可选）</div></div>
+              <div class="ta"><textarea id="in-note" placeholder="分享今天的收获或感悟..."></textarea></div>
+
+              <div class="swrow"><div class="lb">👁 公开心得</div><div class="sw" id="sw"></div></div>
+
+              <button class="btn" id="submit">提交打卡 🚀</button>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tb" data-tab="feed"><div class="ic">◐</div>动态</div>
+            <div class="tb on" data-tab="checkin"><div class="ic">✋</div>打卡</div>
+            <div class="tb" data-tab="rank"><div class="ic">▮▮</div>排行</div>
+            <div class="tb" data-tab="me"><div class="ic">👤</div>我的</div>
+          </div>
+        </section>
+
+        <!-- 排行 -->
+        <section class="screen" id="s-rank">
+          <div class="nav"><h2>排行榜</h2><div class="capsule"><i></i><i></i><i></i><span class="sep"></span><span class="bar"></span><span class="ring"></span></div></div>
+          <div class="dims" id="dims">
+            <div class="dm" data-k="streak">🔥 连胜</div>
+            <div class="dm on" data-k="total">🗓 累计</div>
+            <div class="dm" data-k="words">✍️ 字数</div>
+            <div class="dm" data-k="exercise">💪 锻炼</div>
+          </div>
+          <div class="rbn" id="banner">📊 积少成多，每天进步一点点</div>
+          <div class="body">
+            <div class="podium" id="podium"></div>
+            <div class="list" id="ranklist"></div>
+            <div class="note">排行榜仅统计学生角色，观察者不参与排名</div>
+          </div>
+          <div class="tabbar">
+            <div class="tb" data-tab="feed"><div class="ic">◐</div>动态</div>
+            <div class="tb" data-tab="checkin"><div class="ic">✋</div>打卡</div>
+            <div class="tb on" data-tab="rank"><div class="ic">▮▮</div>排行</div>
+            <div class="tb" data-tab="me"><div class="ic">👤</div>我的</div>
+          </div>
+        </section>
+
+        <!-- 我的 -->
+        <section class="screen" id="s-me">
+          <div class="nav"><h2>我的</h2><div class="capsule"><i></i><i></i><i></i><span class="sep"></span><span class="bar"></span><span class="ring"></span></div></div>
+          <div class="body">
+            <div class="prof">
+              <div class="av">😼</div>
+              <div class="nm">阿咪豆腐</div>
+              <div class="rl">🎓 学生</div>
+              <div class="motto">点击写下你的座右铭，为自己加油打气 ✍️</div>
+            </div>
+            <div class="nums">
+              <div class="n"><div class="v" id="me-total">5</div><div class="k">累计打卡</div></div>
+              <div class="n"><div class="v" id="me-streak">0</div><div class="k">当前连胜</div></div>
+              <div class="n"><div class="v">0</div><div class="k">最长连胜</div></div>
+              <div class="n"><div class="v" id="me-words">2500</div><div class="k">累计字数</div></div>
+            </div>
+            <div class="duo">
+              <div class="b" data-sub="hist">🗓 打卡历史</div>
+              <div class="b" data-sub="badge">📊 成就徽章</div>
+            </div>
+            <div class="cal">
+              <div class="hd"><div class="m">2026年12月</div><div class="lg"><span>● 已打卡</span><span>○ 今日</span><span style="color:#e9b3b3">● 未打卡</span></div></div>
+              <div class="grid" id="cal"></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tb" data-tab="feed"><div class="ic">◐</div>动态</div>
+            <div class="tb" data-tab="checkin"><div class="ic">✋</div>打卡</div>
+            <div class="tb" data-tab="rank"><div class="ic">▮▮</div>排行</div>
+            <div class="tb on" data-tab="me"><div class="ic">👤</div>我的</div>
+          </div>
+        </section>
+
+        <!-- 徽章 -->
+        <section class="screen" id="s-badge">
+          <div class="nav"><span class="back" data-back="me">‹</span><h2>成就徽章</h2></div>
+          <div class="body">
+            <div class="bhead"><div class="t">🎖 成就徽章</div><div class="c">4 / 21</div></div>
+            <div class="badges" id="badges"></div>
+          </div>
+        </section>
+
+        <!-- 历史 -->
+        <section class="screen" id="s-hist">
+          <div class="nav"><span class="back" data-back="me">‹</span><h2>打卡历史</h2></div>
+          <div class="body"><div class="hist" id="hist"></div></div>
+        </section>
+
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <div class="tip"><b>可交互区域</b>　底部标签切页 · 打卡页计数与字数输入 · 提交时的双阈值校验 · 榜单四维切换 · 动态「鼓励」 · 我的页两个入口</div>
+    </div>
+
+    <!-- ================= 文档 ================= -->
+    <div class="doc">
+
+      <section id="p1">
+        <div class="num">01 / 产品说明</div>
+        <h3>是什么，给谁用，我负责哪一部分</h3>
+        <p>这是一个运行在微信内的小程序，供一个 22 人的师门做每日读写与体能打卡。成员每天记录当天写作的字数和体能锻炼的次数，记录会被同门看到，也会累积成各自的进度。老师是其中一个特殊角色，能看整体情况，不参与排名。</p>
+        <p>产品由我设计与推动。需求是师门一起商量出来的，功能与页面由我定义，原型和开发用 vibe coding 完成，之后按大家提的问题一版一版改。</p>
+        <table class="spec">
+          <tr><th>项目</th><th>说明</th></tr>
+          <tr><td>角色</td><td>产品负责人，独立完成需求整理与全部页面设计</td></tr>
+          <tr><td>使用者</td><td>师门 22 人，其中 21 名学生、1 位老师</td></tr>
+          <tr><td>周期</td><td>2026 年 9 月至 12 月</td></tr>
+          <tr><td>交付物</td><td>页面原型、交互规则、可编辑矢量稿</td></tr>
+        </table>
+        <p>要解决的问题很朴素：<b>把这件事从「靠自觉」变成「大家一起努力，互相监督」</b>。</p>
+      </section>
+
+      <section id="p2">
+        <div class="num">02 / 产品设计思路</div>
+        <h3>从一个共同约定开始</h3>
+        <p>师门的 22 个人先约定了一件事：每天要读书写作，同时把身体练起来。这个约定本身不需要产品，但它需要有个地方记录，也需要让别人看见，否则谁也说不清今天到底做没做到。</p>
+        <p>我把大家的要求归成四条，产品的结构基本就是按这四条搭起来的：一天打一次卡；写作和锻炼都得有；进度要能被同门看到；做不满的时候不至于难堪。</p>
+        <div class="pr">
+          <div class="t"><span>01</span>一次打卡，写和练放在一起</div>
+          <p>约定是两件事，所以打卡把字数和锻炼次数放在同一张表单里，提交一次就是今天的份额。这样「今天做到了没有」不用靠回忆，也不用在群里报备。</p>
+        </div>
+        <div class="pr">
+          <div class="t"><span>02</span>进度要能被别人看见</div>
+          <p>首页给出今天多少人打了、完成率多少；打卡流按时间排，谁今天做了什么都看得见。互相监督靠的是可见，不是靠点名，所以紧张感停在「大家都看着」这个程度。</p>
+        </div>
+        <div class="pr">
+          <div class="t"><span>03</span>榜单分四条，不只比一个人</div>
+          <p>连胜、累计、字数、锻炼各自排名，每个维度配一句自己的文案。只排一个榜，后来的人很快就会没有位置；四条赛道让投入程度不同的人都能看见自己在哪。</p>
+        </div>
+        <div class="pr">
+          <div class="t"><span>04</span>老师看整体，不进榜</div>
+          <p>老师是观察者角色，能看到全部数据和完成率，不出现在任何排名里。这样榜单保持在同门之间的性质，管理视角交给首页那三个数字。</p>
+        </div>
+        <p>页面按使用时刻划分，而不是按功能模块划分。只有打卡页可以写入，其余三页只读，使「今天做到了没有」有明确的终点。</p>
+        <table class="spec narrow">
+          <tr><th>入口</th><th>回答的问题</th><th>主要内容</th></tr>
+          <tr><td>动态</td><td>今天班里发生了什么</td><td>周历、今日打卡 / 学生人数 / 完成率、打卡流、鼓励</td></tr>
+          <tr><td>打卡</td><td>我今天算不算完成</td><td>连胜、字数、锻炼计数、心得、公开开关、提交</td></tr>
+          <tr><td>排行</td><td>我在哪条赛道上</td><td>四维切换、前三领奖台、完整名单</td></tr>
+          <tr><td>我的</td><td>我坚持到什么程度</td><td>四项累计、打卡历史、成就徽章、月历</td></tr>
+        </table>
+      </section>
+
+      <section id="p3">
+        <div class="num">03 / 产品迭代经历</div>
+        <h3>几代更迭，每一版都对应一个人的一句话</h3>
+        <p>第一版只跑通最基本的一套：能打卡、能看到别人的记录。之后的改动都来自师门里具体的人提出的具体问题。</p>
+        <div class="tl">
+          <div class="it">
+            <div class="who">同学反馈</div>
+            <div class="h">写作和锻炼同步做，实在做不到</div>
+            <div class="b">起初要求一天之内写作和锻炼都完成。有同学反映时间上顾不过来，只能做到两件事里的一件。于是改成<em>写作或锻炼任选其一</em>，两项分别记录。</div>
+          </div>
+          <div class="it">
+            <div class="who">老师提出</div>
+            <div class="h">这样改，就不是原来的意思了</div>
+            <div class="b">改成二选一之后，老师认为偏离了学业和身体一起强健的初衷，一项做到不叫完成。于是<em>又改回两项都要</em>，二选一的口径作废。</div>
+          </div>
+          <div class="it">
+            <div class="who">老师提出</div>
+            <div class="h">榜单只有一个维度，排名过于单一</div>
+            <div class="b">第一版只有连胜榜，排在后面的人很快失去参与感。改为<em>连胜、累计、字数、锻炼四条赛道</em>，每条配一句独立文案，翻榜的体验接近查看进度。</div>
+          </div>
+          <div class="it">
+            <div class="who">同学反馈</div>
+            <div class="h">点鼓励只增加一个数字，缺少实际内容</div>
+            <div class="b">早期「鼓励」只做计数。同学希望真的收到一句话，于是<em>导入一份鼓励语文档，点击时随机派发一条评论</em>。改动成本最低，感知最强，按钮从计数变成了对话。</div>
+          </div>
+          <div class="it">
+            <div class="who">同学反馈</div>
+            <div class="h">心得不希望全班可见</div>
+            <div class="b">日记式的文字公开与否差别很大。打卡页因此增加<em>「公开心得」开关</em>：关闭后内容仅自己可见，字数与次数照常计入。</div>
+          </div>
+          <div class="it">
+            <div class="who">老师反馈</div>
+            <div class="h">希望一眼看到当天还有谁未打卡</div>
+            <div class="b">个人榜回答不了整体情况。首页顶部因此补上<em>今日打卡、学生人数、完成率</em>三项，打开即可判断当天进度，不必逐个询问。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="p4">
+        <div class="num">04 / 产品效果</div>
+        <h3>22 个人持续打卡，师门多了一件共同的事</h3>
+        <div class="kpi">
+          <div><div class="v">22</div><div class="k">师门人数</div></div>
+          <div><div class="v">900+ 天</div><div class="k">全师门累计打卡</div></div>
+          <div><div class="v">15000+</div><div class="k">全师门累计锻炼</div></div>
+        </div>
+        <p>整段时间里 22 个人都留在这套流程中，打卡从需要提醒的动作变成每天的固定一项。全师门累计打卡 900+ 天、累计锻炼 15000+ 次。</p>
+        <p>它不只是记录。每天看到同门在做什么，师门里多了一件可以一起聊的事：互相鼓励，约着一起锻炼，交换读过的书。</p>
+      </section>
+
+      <footer>
+        本页为产品展示：界面按真实上线版本还原，日记与心得为示例内容；累计与锻炼数值参照真实记录整理，连胜与字数为示意数据。
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const PEOPLE = [
+  {n:'用户大狗', e:'🐶', total:49,  ex:980,  w:26500, s:12, me:false},
+  {n:'烂话说不出口…', e:'😼', total:48, ex:940,  w:24000, s:11, me:false},
+  {n:'仁人', e:'🧔', total:45, ex:880,  w:22500, s:10, me:false},
+  {n:'兔子🐰', e:'🐰', total:43, ex:840,  w:21500, s:9,  me:false},
+  {n:'红绿灯🚦', e:'🚦', total:41, ex:800,  w:20500, s:8,  me:false},
+  {n:'生菜🐷', e:'🥬', total:39, ex:770,  w:19300, s:9,  me:false},
+  {n:'连连连连', e:'🫥', total:37, ex:720,  w:18500, s:7,  me:false},
+  {n:'工作🐷', e:'💼', total:36, ex:700,  w:18000, s:6,  me:false},
+  {n:'Ka蛙🐸', e:'🐸', total:34, ex:660,  w:17000, s:7,  me:false},
+  {n:'我是你的面壁者', e:'🧑', total:33, ex:640, w:16500, s:5, me:false},
+  {n:'小满', e:'🌾', total:31, ex:600,  w:15500, s:5,  me:false},
+  {n:'白露', e:'🌙', total:30, ex:580,  w:15000, s:4,  me:false},
+  {n:'半山', e:'⛰', total:28, ex:540,  w:14000, s:4,  me:false},
+  {n:'三七', e:'🌿', total:27, ex:520,  w:13500, s:3,  me:false},
+  {n:'云间', e:'☁️', total:25, ex:480,  w:12500, s:3,  me:false},
+  {n:'老陈', e:'🍵', total:22, ex:430,  w:11000, s:2,  me:false},
+  {n:'铁蛋', e:'🐣', total:20, ex:400,  w:10000, s:2,  me:false},
+  {n:'阿鲤', e:'🐟', total:18, ex:360,  w:9000,  s:2,  me:false},
+  {n:'清清', e:'🫧', total:16, ex:320,  w:8000,  s:1,  me:false},
+  {n:'小周', e:'🎒', total:14, ex:280,  w:7000,  s:1,  me:false},
+  {n:'阿咪豆腐（我）', e:'😼', total:5,  ex:100,  w:2500,  s:0,  me:true}
+];
+
+const BANNER = {
+  streak:'🔥 一天一天，别让它断',
+  total:'📊 积少成多，每天进步一点点',
+  words:'✍️ writing is thinking',
+  exercise:'💪 强身健体，文武双全'
+};
+const FIELD = {streak:'当前连胜', total:'累计打卡', words:'累计字数', exercise:'累计锻炼'};
+const UNIT  = {streak:'天', total:'天', words:'字', exercise:'次'};
+
+const CHEERS = [
+  '今天又往前挪了一点，别小看这一步 👏',
+  '你写下的字，将来会替你说话 ✍️',
+  '坚持这件事，最难的永远是今天这一次 🔥',
+  '读书不觉已春深，一寸光阴一寸金 📖',
+  '身体先动起来，脑子会跟上的 💪',
+  '看见你在坚持，我也想再撑一天 🌱',
+  '不怕慢，只怕站 🚶',
+  '这已经是今天的第 N 次了，稳住 🎯'
+];
+
+const BADGE = [
+  ['🌱','新芽','首次打卡',1],['⭐','三日之星','连续3天',1],['🔒','一周战士','连续7天',0],['🔒','半月达人','连续14天',0],
+  ['🔒','月度传奇','连续30天',0],['🔒','不朽毅力','连续60天',0],['🔒','百日龙王','连续100天',0],['🔒','万字新兵','累计1万字',1],
+  ['🔒','三万字勇者','累计3万字',0],['🔒','五万字学者','累计5万字',0],['🔒','十万字作家','累计10万字',0],['🔒','二十万字大师','累计20万字',0],
+  ['🔒','五十万字宗师','累计50万字',0],['🔒','百万字战神','累计100万字',0],['🔒','初试身手','累计500次',0],['🔒','千锤百炼','累计1000次',0],
+  ['🔒','铁人意志','累计3000次',0],['🔒','钢铁之躯','累计5000次',0],['🔒','团队之光','3次全员打卡',1],['🔒','众志成城','10次全员打卡',0],
+  ['🔒','团魂不灭','30次全员打卡',0]
+];
+
+const HISTORY = [
+  ['2026-09-29','500 字 · 20 次','22:51','今天读完了一章，顺手把笔记整理了一遍，勉强算输出到位。'],
+  ['2026-09-22','500 字 · 20 次','23:46','终于啃完原文，开始找需要精读的二手文献。散步走了 18000 步，运气不错。'],
+  ['2026-09-21','500 字 · 20 次','21:05','上课交了一份作业，感觉自己确实没什么艺术细胞。锻炼只散了一小圈，明天补上。'],
+  ['2026-09-15','500 字 · 20 次','21:25','听了一场 AI 分享，试着和「数字人」聊了半小时，收获有限，但挺有意思。'],
+  ['2026-09-12','500 字 · 20 次','23:53','有什么办法能把今天读的东西留在脑子里？像坐滑梯一样，滑过去就没影了。']
+];
+
+const FEED = [
+  ['2026-11-27','兔子🐰','🐰','19:24','1','500 字','20 次','今天写了 800 字，读到一段讲「习惯如何形成」的内容，突然理解了为什么自己总在第三周放弃。'],
+  ['2026-11-25','生菜🐷','🥬','20:10','3','600 字','25 次','跑步的时候想明白一个事：打卡不是为了证明努力，是为了让自己每天有一次「可以结束今天」的仪式。']
+];
+
+/* ================= 状态 ================= */
+const S = {tab:'feed', dim:'total', ex:0, pub:true, words:0, streak:0, submitted:false, feed:FEED.slice()};
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ================= 通用 ================= */
+function show(screenId){
+  $$('.screen').forEach(s => s.classList.remove('on'));
+  const el = document.getElementById('s-' + screenId);
+  if(el) el.classList.add('on');
+  S.tab = screenId;
+  $$('.tb').forEach(t => t.classList.toggle('on', t.dataset.tab === screenId));
+}
+
+function toast(msg, ms=1900){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=> t.classList.remove('on'), ms);
+}
+
+/* ================= 动态 ================= */
+function renderFeed(){
+  const box = $('#feed');
+  box.innerHTML = S.feed.map((f, i) => `
+    <div class="fc">
+      <div class="date">${f[0]}</div>
+      <div class="u">
+        <div class="av">${f[2]}</div>
+        <div>
+          <div class="nm">${f[1]}</div>
+          <div class="tm">${f[3]}</div>
+        </div>
+        <div class="fire">🔥 ${f[4]}</div>
+      </div>
+      <div class="tags">
+        <span class="tag w">✍️ ${f[5]}</span>
+        <span class="tag e">💪 ${f[6]}</span>
+      </div>
+      <div class="txt">${f[7]}</div>
+      <div class="acts">
+        <button class="act">♡ 1</button>
+        <button class="act">💬 0</button>
+        <button class="act enc" data-i="${i}">👏 鼓励</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('click', e => {
+  const enc = e.target.closest('.act.enc');
+  if(enc){
+    toast(CHEERS[Math.floor(Math.random()*CHEERS.length)].replace('N', 1+Math.floor(Math.random()*5)), 2200);
+  }
+});
+
+/* ================= 打卡 ================= */
+function renderCheckin(){
+  $('#ex-num').textContent = S.ex;
+  const need = Math.max(0, 20 - S.ex);
+  $('#gap').textContent = need > 0 ? `还差 ${need} 次` : (S.words >= 500 ? '今天的量已经够了' : `还差 ${Math.max(0, 500 - S.words)} 字`);
+}
+
+$('#plus').onclick = () => { S.ex++; renderCheckin(); };
+$('#minus').onclick = () => { S.ex = Math.max(0, S.ex - 1); renderCheckin(); };
+$('#in-words').oninput = e => { S.words = parseInt(e.target.value) || 0; renderCheckin(); };
+$('#sw').onclick = () => { S.pub = !S.pub; $('#sw').classList.toggle('off', !S.pub); };
+
+$('#submit').onclick = () => {
+  const w = S.words, ex = S.ex;
+  if(w < 500 && ex < 20){ toast(`字数还差 ${500-w} 字，锻炼还差 ${20-ex} 次`, 2100); return; }
+  if(w < 500){ toast(`字数还差 ${500-w} 字`, 2000); return; }
+  if(ex < 20){ toast(`锻炼还差 ${20-ex} 次`, 2000); return; }
+
+  if(S.ex < 20){ return; }
+  S.submitted = true;
+  S.streak++;
+  $('#ck-streak').textContent = S.streak;
+  $('#me-streak').textContent = S.streak;
+  $('#me-total').textContent = 6;
+  $('#me-words').textContent = 2500 + w;
+  $('#stat-today').textContent = '1';
+  $('#stat-rate').textContent = '5%';
+
+  const note = $('#in-note').value.trim() || (S.pub ? '今天完成了一次打卡。' : '今天的心得只对自己可见。');
+  const d = new Date();
+  const ds = `2026-12-01`;
+  S.feed.unshift([ds, '阿咪豆腐（我）', '😼', String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), String(S.streak), w+' 字', ex+' 次', note]);
+  renderFeed();
+
+  toast(`打卡成功 · ${w} 字 / ${ex} 次${S.pub ? '' : ' · 心得仅自己可见'}`, 1600);
+  setTimeout(()=> { show('feed'); $('#s-feed .body').scrollTop = 0; }, 700);
+};
+
+/* ================= 排行 ================= */
+function renderRank(){
+  const arr = PEOPLE.slice().sort((a,b) => b[S.dim] - a[S.dim]);
+  const top3 = arr.slice(0,3);
+  const order = [top3[1], top3[0], top3[2]];
+  $('#banner').textContent = BANNER[S.dim];
+  $('#podium').innerHTML = order.map((p, i) => `
+    <div class="pd ${i===1?'first':''}">
+      <div class="av">${p.e}</div>
+      <div class="rk">${i===1?'🥇':(i===0?'🥈':'🥉')}</div>
+      <div class="nm">${p.n}</div>
+      <div class="vl">${p[S.dim]}${UNIT[S.dim]}</div>
+    </div>`).join('');
+
+  $('#ranklist').innerHTML = arr.slice(3).map((p, i) => {
+    const no = i + 4;
+    return `<div class="li ${p.me?'me':''}">
+      <div class="no">${no}</div>
+      <div class="av">${p.e}</div>
+      <div class="info">
+        <div class="nm">${p.n}</div>
+        <div class="sb">${FIELD[S.dim]} ${p[S.dim]} ${UNIT[S.dim]}</div>
+      </div>
+      <div class="vl">${p[S.dim]}${UNIT[S.dim]}</div>
+    </div>`;
+  }).join('');
+}
+
+$('#dims').addEventListener('click', e => {
+  const dm = e.target.closest('.dm');
+  if(!dm) return;
+  $$('.dm').forEach(d => d.classList.toggle('on', d === dm));
+  S.dim = dm.dataset.k;
+  renderRank();
+});
+
+/* ================= 我的 ================= */
+function renderCal(){
+  const wk = ['日','一','二','三','四','五','六'];
+  let html = wk.map(w => `<div class="wk">${w}</div>`).join('');
+  const done = [1,3,4,6,7,9,10,12,14,17,19,21,22,25];
+  for(let d=1; d<=31; d++){
+    const cls = d===1 ? 'day tdy' : (done.includes(d) ? 'day done' : 'day');
+    html += `<div class="${cls}">${d}</div>`;
+  }
+  $('#cal').innerHTML = html;
+}
+
+/* ================= 徽章 ================= */
+function renderBadges(){
+  $('#badges').innerHTML = BADGE.map((b,i) => `
+    <div class="bd ${b[3]?'on':''}">
+      <div class="ic">${b[3]?b[0]:'🔒'}</div>
+      <div class="nm">${b[1]}</div>
+      <div class="ds">${b[2]}</div>
+    </div>`).join('');
+}
+
+/* ================= 历史 ================= */
+function renderHist(){
+  $('#hist').innerHTML = HISTORY.map(h => `
+    <div class="hc">
+      <div class="d">${h[0]}</div>
+      <div class="r">
+        <span class="tag w">✍️ ${h[1].split(' · ')[0]}</span>
+        <span class="tag e">💪 ${h[1].split(' · ')[1]}</span>
+        <span class="tm">${h[2]}</span>
+      </div>
+      <div class="t">${h[3]}</div>
+    </div>`).join('');
+}
+
+/* ================= 事件 ================= */
+$$('.tb').forEach(t => {
+  t.onclick = () => {
+    const go = t.dataset.tab;
+    if(go === 'checkin') renderCheckin();
+    show(go);
+    $('#s-' + go + ' .body') && ($('#s-' + go + ' .body').scrollTop = 0);
+  };
+});
+$$('.duo .b').forEach(b => {
+  b.onclick = () => show(b.dataset.sub);
+});
+$$('.back').forEach(b => {
+  b.onclick = () => show(b.dataset.back);
+});
+
+/* ================= 启动 ================= */
+renderFeed();
+renderCheckin();
+renderRank();
+renderCal();
+renderBadges();
+renderHist();
+
+const _s = new URLSearchParams(location.search).get('s');
+if(_s && document.getElementById('s-'+_s)) show(_s);
+</script>
+</body>
+</html>

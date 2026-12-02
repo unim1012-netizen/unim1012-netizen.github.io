@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面任务日历 · 产品展示</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap">
+<style>
+  :root{
+    --ink:#1c1c1e; --muted:#7a7a80; --line:#e5e3df; --paper:#f6f5f2;
+    --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    --serif:"Noto Serif SC","Songti SC",serif;
+    /* 应用配色（薄荷巧克力 / 浅色） */
+    --primary:#6FBF9F; --accent:#7D5D45; --accent-light:#EFE6DC;
+    --page:#F5FAF7; --card:#FFFFFF; --input:#EAF4EF;
+    --t1:#2E221B; --t2:#7A6858; --t3:#A7B8AC;
+    --border:#D9E8E0; --divider:#E8F1EC; --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{padding:64px 24px 80px}
+  .wrap{max-width:1400px;margin:0 auto}
+
+  /* ---------- 页头 ---------- */
+  .eyebrow{font-size:12px;letter-spacing:.22em;color:var(--muted);margin-bottom:22px}
+  h1{font-family:var(--serif);font-size:40px;line-height:1.35;font-weight:600;letter-spacing:-.01em;max-width:16em}
+  .lede{margin-top:18px;font-size:16px;line-height:1.9;color:#4a4a4f;max-width:34em}
+  .meta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font-size:12.5px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:#55555a;background:#fff}
+
+  /* ---------- 主区 ---------- */
+  .stage{display:grid;grid-template-columns:882px minmax(0,1fr);gap:56px;margin-top:60px;align-items:start}
+  .preview-col{position:sticky;top:36px}
+
+  .winbox{width:882px;height:601px;position:relative}
+  .scaler{width:980px;height:668px;transform:scale(.9);transform-origin:top left}
+
+  /* ---------- macOS 窗口 ---------- */
+  .macwin{
+    width:980px;height:668px;border-radius:10px;overflow:hidden;background:var(--page);
+    box-shadow:0 0 0 1px rgba(0,0,0,.10),0 30px 60px -28px rgba(20,26,30,.40);
+    display:flex;flex-direction:column;
+  }
+  .titlebar{height:28px;flex:none;background:#F2F2F1;border-bottom:1px solid #DCDCDA;display:flex;align-items:center;padding:0 10px;position:relative}
+  .tl{display:flex;gap:8px;z-index:2}
+  .tl i{width:12px;height:12px;border-radius:50%;display:block}
+  .tl .r{background:#FF5F57}.tl .y{background:#FEBC2E}.tl .g{background:#28C840}
+  .titlebar .tt{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:#3b3b3e;letter-spacing:.01em}
+
+  /* ---------- 应用内容 ---------- */
+  .app{
+    position:relative;flex:1;min-height:0;padding:14px;display:flex;flex-direction:column;gap:10px;
+    background:var(--page);color:var(--t1);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB",var(--sans);
+  }
+
+  /* 顶栏卡片：① 工具栏 ② 分割线 ③ 输入行 */
+  .topbar{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 12px 16px;display:flex;flex-direction:column;gap:8px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  .header{display:flex;align-items:center;gap:12px;height:28px}
+  .iconbtn{
+    width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb,var(--t2) 8%,transparent);
+    border:1px solid color-mix(in srgb,var(--t2) 18%,transparent);
+    color:var(--t2);cursor:pointer;
+  }
+  .iconbtn:hover{background:color-mix(in srgb,var(--t2) 16%,transparent)}
+  .iconbtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+  .iconbtn .fillic{fill:currentColor;stroke:none}
+  .monthblock{min-width:110px;text-align:center;line-height:1.1}
+  .monthblock .y{font-size:12px;font-weight:500;color:var(--t3);letter-spacing:.04em}
+  .monthblock .m{font-size:26px;font-weight:700;color:var(--t1);letter-spacing:.01em;margin-top:1px}
+  .todaypill{
+    font-size:12px;font-weight:500;color:var(--t1);padding:6px 12px;border-radius:999px;
+    background:color-mix(in srgb,var(--t1) 5%,transparent);
+    border:1px solid color-mix(in srgb,var(--t1) 14%,transparent);
+    cursor:pointer;white-space:nowrap;
+  }
+  .todaypill:hover{background:color-mix(in srgb,var(--t1) 9%,transparent)}
+  .spacer{flex:1}
+  .divider{height:1px;background:color-mix(in srgb,var(--border) 60%,transparent)}
+
+  .inputrow{display:flex;align-items:center;gap:10px;padding:0 4px}
+  .field{
+    flex:1;height:34px;border-radius:8px;background:var(--input);border:1px solid var(--border);
+    display:flex;align-items:center;padding:0 12px;
+  }
+  .field input{
+    width:100%;border:none;background:transparent;outline:none;font-size:13px;color:var(--t1);
+    font-family:inherit;
+  }
+  .field input::placeholder{color:color-mix(in srgb,var(--t2) 55%,transparent)}
+  .dots{display:flex;gap:6px;align-items:center}
+  .dot{
+    width:16px;height:16px;border-radius:50%;cursor:pointer;
+    border:2px solid color-mix(in srgb,var(--t1) 15%,transparent);
+  }
+  .dot.on{border-color:var(--t1)}
+  .rep{
+    display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t2);
+    padding:6px 8px;border-radius:6px;cursor:pointer;
+    background:color-mix(in srgb,var(--t2) 8%,transparent);
+    border:1px solid color-mix(in srgb,var(--t2) 15%,transparent);
+    white-space:nowrap;
+  }
+  .rep:hover{background:color-mix(in srgb,var(--t2) 14%,transparent)}
+  .addbtn{
+    font-size:13px;font-weight:600;color:var(--t1);padding:8px 16px;border-radius:8px;border:none;
+    background:var(--primary);cursor:pointer;white-space:nowrap;
+    box-shadow:0 1px 4px color-mix(in srgb,var(--primary) 26%,transparent);
+  }
+  .addbtn:active{background:color-mix(in srgb,var(--primary) 84%,#000)}
+
+  /* 订阅横幅 */
+  .banner{
+    display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:10px;
+    background:color-mix(in srgb,var(--card) 70%,transparent);
+    border:1px solid var(--border);
+  }
+  .banner .bic{color:var(--accent);flex:none;display:flex}
+  .banner .bic svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .btxt{flex:1;min-width:0;line-height:1.3}
+  .btxt .bt{font-size:12px;font-weight:600;color:var(--t1)}
+  .btxt .bu{font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t2);
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .sbtn{
+    font-size:11px;padding:4px 9px;border-radius:6px;cursor:pointer;white-space:nowrap;
+    border:1px solid color-mix(in srgb,var(--t2) 22%,transparent);
+    background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--t1);
+  }
+  .sbtn:hover{background:color-mix(in srgb,var(--t2) 6%,transparent)}
+  .sbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sbtn.pri:hover{background:color-mix(in srgb,var(--accent) 86%,#000)}
+  .bclose{color:var(--t3);cursor:pointer;display:flex;flex:none}
+  .bclose svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .bclose:hover{color:var(--t2)}
+  .banner.off{display:none}
+
+  /* 待排行 */
+  .poolrow{display:flex;align-items:center;gap:8px;padding:4px 6px;overflow-x:auto;min-height:29px}
+  .poolrow::-webkit-scrollbar{height:0}
+  .chipcap{
+    display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;
+    cursor:grab;flex:none;font-size:12px;color:var(--t1);white-space:nowrap;
+  }
+  .chipcap .c{width:8px;height:8px;border-radius:50%;flex:none}
+  .chipcap .x{color:var(--t3);display:flex;cursor:pointer}
+  .chipcap .x svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .chipcap .x:hover{color:var(--t2)}
+  .emptypool{font-size:12px;color:var(--t3);padding:4px 6px}
+
+  /* 星期 */
+  .wkhead{display:flex;padding-bottom:2px}
+  .wkhead span{flex:1;text-align:center;font-size:11px;font-weight:500;color:var(--t3)}
+
+  /* 月历 6×7 */
+  .gridwrap{flex:1;min-height:0;position:relative}
+  .grid{
+    position:absolute;inset:0;display:grid;
+    grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);
+  }
+  .cell{
+    border-radius:var(--radius);border:1px solid var(--border);background:var(--card);
+    position:relative;overflow:hidden;
+  }
+  .cell.out{background:var(--page);border-color:color-mix(in srgb,var(--border) 45%,transparent)}
+  .cell.today{background:var(--accent-light);border-color:color-mix(in srgb,var(--accent) 70%,transparent)}
+  .cell .no{
+    position:absolute;left:6px;top:4px;font-size:11px;color:var(--t1);
+    line-height:1;letter-spacing:.01em;
+  }
+  .cell.out .no{color:var(--t3)}
+  .cell.today .no{color:var(--accent);font-weight:600}
+  .cell.drop{outline:2px solid var(--accent);outline-offset:-2px}
+
+  .bars{position:absolute;inset:0;pointer-events:none}
+  .bar{
+    position:absolute;border-radius:8px;pointer-events:auto;cursor:pointer;
+    display:flex;align-items:center;overflow:hidden;
+    box-shadow:0 1px 2px rgba(0,0,0,.10);
+  }
+  .bar .h{
+    position:absolute;width:5px;height:10px;border-radius:2.5px;top:50%;
+    transform:translateY(-50%);opacity:.4;
+  }
+  .bar:hover .h{opacity:1}
+  .bar .h.l{left:2.5px}
+  .bar .h.r{right:2.5px}
+  .bar .txt{
+    display:flex;align-items:center;gap:3px;min-width:0;flex:1;
+    overflow:hidden;
+  }
+  .bar .txt svg{width:9px;height:9px;flex:none;stroke:currentColor;fill:none;stroke-width:1.1}
+  .bar .name{
+    font-size:12px;font-weight:600;line-height:1;letter-spacing:.3px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .bar .txt{height:100%}
+  .bar .done{
+    position:absolute;width:13px;height:13px;border-radius:50%;right:13px;top:50%;transform:translateY(-50%);
+    display:flex;align-items:center;justify-content:center;border:1.2px solid;opacity:.85;
+  }
+  .bar:hover .done{opacity:1}
+  .bar .done svg{width:7px;height:7px;stroke:currentColor;fill:none;stroke-width:2.4}
+  .bar.done{box-shadow:none;cursor:pointer}
+  .bar.done .name{text-decoration:line-through}
+
+  /* 弹出层 */
+  .pop{
+    position:absolute;background:var(--card);border:1px solid var(--border);border-radius:12px;
+    box-shadow:0 8px 24px -8px rgba(0,0,0,.28);padding:6px;z-index:20;display:none;
+  }
+  .pop.on{display:block}
+  .pop .item{
+    display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:12px;
+    color:var(--t1);cursor:pointer;min-width:190px;
+  }
+  .pop .item:hover{background:color-mix(in srgb,var(--t1) 5%,transparent)}
+  .pop .item .sw{width:12px;height:12px;border-radius:50%;flex:none}
+  .pop .item .sp{flex:1}
+  .pop .item svg{width:10px;height:10px;stroke:var(--accent);fill:none;stroke-width:2.4}
+  .helppop{padding:14px;width:320px;font-size:12px;line-height:1.9;color:var(--t1)}
+  .helppop b{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .helppop .muted{color:var(--t3);font-size:11px;margin-top:8px;line-height:1.8}
+
+  /* 右键菜单 */
+  .ctxmenu{
+    position:absolute;background:var(--card);border:1px solid var(--border);border-radius:8px;
+    box-shadow:0 10px 26px -8px rgba(0,0,0,.3);padding:5px;z-index:30;display:none;min-width:190px;
+  }
+  .ctxmenu.on{display:block}
+  .ctxmenu div{padding:6px 10px;border-radius:5px;font-size:12px;color:var(--t1);cursor:pointer}
+  .ctxmenu div:hover{background:color-mix(in srgb,var(--t1) 6%,transparent)}
+  .ctxmenu .sep{height:1px;background:var(--divider);margin:5px 2px;padding:0;pointer-events:none}
+
+  .tip{margin-top:16px;font-size:12.5px;color:var(--muted);line-height:1.9}
+  .tip b{color:#3a3a3f;font-weight:500}
+
+  /* ---------- 文档列 ---------- */
+  .doc section{padding:0 0 6px;margin-bottom:50px}
+  .doc .num{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:#b3b1ab;margin-bottom:12px}
+  .doc h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.5;margin-bottom:16px;letter-spacing:-.005em}
+  .doc p{font-size:14.5px;line-height:2;color:#45454a;margin-bottom:14px}
+  .doc p b{font-weight:600;color:#1c1c1e}
+
+  .spec{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13px}
+  .spec th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.1em;color:#9a9aa0;padding:0 0 9px;border-bottom:1px solid var(--line)}
+  .spec td{padding:11px 0;border-bottom:1px solid #f0eeea;vertical-align:top;line-height:1.75;color:#4a4a4f}
+  .spec td:first-child{width:92px;padding-right:18px;font-weight:600;color:#1c1c1e;white-space:nowrap}
+  .spec td:last-child{color:#6a6a70}
+  .spec.narrow td:first-child{width:64px}
+
+  .pr{padding:20px 0;border-top:1px solid #eceae6}
+  .pr:first-of-type{border-top:none;padding-top:4px}
+  .pr .t{font-size:14.5px;font-weight:600;line-height:1.7;margin-bottom:9px}
+  .pr .t span{font-family:var(--serif);font-weight:500;color:#b3b1ab;margin-right:9px}
+  .pr p{font-size:13.5px;line-height:1.95;color:#55555a;margin-bottom:0}
+
+  .tl{position:relative;margin-top:8px;padding-left:22px}
+  .tl::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--line)}
+  .tline{position:relative;margin-top:12px;padding-left:22px}
+  .tline::before{content:"";position:absolute;left:3.5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+  .it{position:relative;margin-bottom:26px}
+  .it::before{content:"";position:absolute;left:-22px;top:5px;width:9px;height:9px;border-radius:50%;background:#fff;border:1.5px solid #3a3a3f}
+  .it .who{font-size:11px;letter-spacing:.12em;color:#9a9a9f;margin-bottom:6px}
+  .it .h{font-size:15px;font-weight:600;line-height:1.6;margin-bottom:7px}
+  .it .b{font-size:13.5px;line-height:1.95;color:#5d5d63}
+  .it .b em{font-style:normal;color:#1c1c1e;font-weight:500;border-bottom:1px solid #d9d7d1;padding-bottom:1px}
+
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:22px 0}
+  .kpi div{background:#fff;padding:18px 16px}
+  .kpi .v{font-family:var(--serif);font-size:26px;font-weight:600}
+  .kpi .k{font-size:11.5px;color:#8a8a90;margin-top:6px}
+
+  .toc{display:flex;flex-wrap:wrap;gap:9px 26px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:#8a8a90}
+  .toc a{color:inherit;text-decoration:none;letter-spacing:.02em}
+  .toc a:hover{color:#2f3437}
+  .toc a b{font-family:var(--serif);font-weight:500;color:#b3b1ab;margin-right:7px}
+
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:22px;font-size:12px;line-height:2;color:#9a9a9f;max-width:860px}
+
+  .toast{
+    position:absolute;left:50%;bottom:18px;transform:translate(-50%,8px);
+    background:rgba(28,28,30,.92);color:#fff;font-size:11.5px;padding:8px 14px;border-radius:8px;
+    opacity:0;pointer-events:none;transition:.2s;max-width:460px;text-align:center;line-height:1.6;z-index:40;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1300px){
+    .stage{grid-template-columns:minmax(0,1fr);gap:44px}
+    .preview-col{position:static}
+  }
+  @media (max-width:980px){
+    body{padding:40px 16px 60px}
+    .winbox{width:100%;height:auto}
+    .scaler{transform:none;width:100%;height:auto}
+    .macwin{width:100%;height:auto}
+    .gridwrap{aspect-ratio:7/6}
+    h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 页头 ================= -->
+  <div class="eyebrow">产品说明</div>
+  <h1>桌面任务日历</h1>
+  <p class="lede">一个 macOS 本地任务日历。任务按真实时间长度排进月历，长周期与短周期事项并列可见，也能通过日历订阅进入系统日历并在到期前提醒。</p>
+  <div class="meta">
+    <span class="chip">产品负责人 · 独立设计</span>
+    <span class="chip">2026.09.29 至 2026.10.23</span>
+    <span class="chip">7 个版本</span>
+    <span class="chip">30 余位 Mac 用户试用</span>
+  </div>
+
+  <nav class="toc">
+    <a href="#p1"><b>01</b>产品说明</a>
+    <a href="#p2"><b>02</b>设计思路</a>
+    <a href="#p3"><b>03</b>迭代经历</a>
+    <a href="#p4"><b>04</b>产品效果</a>
+  </nav>
+
+  <div class="stage">
+
+    <!-- ================= 应用窗口 ================= -->
+    <div class="preview-col">
+      <div class="winbox">
+      <div class="scaler">
+      <div class="macwin" id="macwin">
+
+        <div class="titlebar">
+          <div class="tl"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+          <div class="tt">桌面任务日历</div>
+        </div>
+
+        <div class="app" id="app">
+
+          <!-- ① 顶部卡片 -->
+          <div class="topbar">
+            <div class="header">
+              <div class="iconbtn" id="prev" title="上一月">
+                <svg viewBox="0 0 12 12"><polyline points="7.5,2 3.5,6 7.5,10"/></svg>
+              </div>
+              <div class="monthblock">
+                <div class="y">2026年</div>
+                <div class="m">12月</div>
+              </div>
+              <div class="iconbtn" id="next" title="下一月">
+                <svg viewBox="0 0 12 12"><polyline points="4.5,2 8.5,6 4.5,10"/></svg>
+              </div>
+              <div class="todaypill" id="gotoday">回到今天</div>
+              <div class="spacer"></div>
+              <div class="iconbtn" id="syncbtn" title="日历订阅">
+                <svg viewBox="0 0 14 14"><path d="M2 6a5 5 0 0 1 8.6-3.4M12 8a5 5 0 0 1-8.6 3.4"/><polyline points="10.6,1.4 10.6,3.6 8.4,3.6"/><polyline points="3.4,12.6 3.4,10.4 5.6,10.4"/></svg>
+              </div>
+              <div class="iconbtn" id="pinbtn" title="固定到桌面">
+                <svg viewBox="0 0 14 14"><path d="M8.4 1.6l4 4-1.6 1.6-.4 3-2 1.6-4.6-4.6 1.6-2 3-.4 1.6-1.6z"/><line x1="4.4" y1="9.6" x2="1.4" y2="12.6"/></svg>
+              </div>
+              <div class="iconbtn" id="modebtn" title="切换深色模式">
+                <svg viewBox="0 0 14 14"><path d="M11.4 8.6A5 5 0 0 1 5.4 2.6 5 5 0 1 0 11.4 8.6z"/></svg>
+              </div>
+              <div class="iconbtn" id="themebtn" title="切换主题">
+                <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.4"/><circle cx="5" cy="5.4" r="1" class="fillic"/><circle cx="9" cy="5.4" r="1" class="fillic"/><circle cx="5.6" cy="9" r="1" class="fillic"/></svg>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="inputrow">
+              <div class="field"><input id="newtitle" placeholder="输入任务名称，回车或点“添加”"></div>
+              <div class="dots" id="dots"></div>
+              <div class="rep" id="repchip">
+                <svg viewBox="0 0 12 12" style="width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.6"><path d="M1.5 5a4 4 0 0 1 6.9-2.7M10.5 7a4 4 0 0 1-6.9 2.7"/><polyline points="8.4,1 8.4,2.9 6.5,2.9"/><polyline points="3.6,11 3.6,9.1 5.5,9.1"/></svg>
+                <span id="replabel">不重复</span>
+              </div>
+              <button class="addbtn" id="addbtn">添加</button>
+            </div>
+          </div>
+
+          <!-- ② 订阅横幅 -->
+          <div class="banner" id="banner">
+            <div class="bic">
+              <svg viewBox="0 0 14 14"><rect x="1.6" y="2.6" width="10.8" height="9.6" rx="1.6"/><line x1="1.6" y1="5.6" x2="12.4" y2="5.6"/><line x1="4.4" y1="1.4" x2="4.4" y2="3.6"/><line x1="9.6" y1="1.4" x2="9.6" y2="3.6"/><polyline points="9.4,8.4 10.6,9.6 12.6,7.4" style="stroke-width:1.4"/></svg>
+            </div>
+            <div class="btxt">
+              <div class="bt">日历订阅已开启</div>
+              <div class="bu">http://127.0.0.1:8765/desktop-task-calendar.ics</div>
+            </div>
+            <button class="sbtn pri" id="copybtn">复制订阅地址</button>
+            <button class="sbtn" id="helpbtn">订阅帮助</button>
+            <div class="bclose" id="bclose" title="我已订阅完成，隐藏此横幅">
+              <svg viewBox="0 0 15 15"><circle cx="7.5" cy="7.5" r="6.4"/><line x1="5.2" y1="5.2" x2="9.8" y2="9.8"/><line x1="9.8" y1="5.2" x2="5.2" y2="9.8"/></svg>
+            </div>
+          </div>
+
+          <!-- ③ 待排 -->
+          <div class="poolrow" id="poolrow"></div>
+
+          <!-- ④ 星期 -->
+          <div class="wkhead"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+
+          <!-- ⑤ 月历 -->
+          <div class="gridwrap" id="gridwrap">
+            <div class="grid" id="grid"></div>
+            <div class="bars" id="bars"></div>
+          </div>
+
+          <!-- 弹出层 -->
+          <div class="pop" id="themepop"></div>
+          <div class="pop helppop" id="helppop">
+            <b>如何订阅到系统日历</b>
+            1. 点击「复制订阅地址」<br>
+            2. 打开「日历」App<br>
+            3. 菜单栏：文件 → 新建日历订阅…<br>
+            4. 粘贴地址 → 订阅
+            <div class="muted">任务条上带小日历✓图标的任务即为已同步；右键任务可单独排除或恢复同步。<br>任务变化（改期、完成）会自动刷新；系统默认每小时刷新一次。</div>
+          </div>
+          <div class="ctxmenu" id="ctx"></div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+      </div>
+      </div>
+
+      <div class="tip"><b>可交互区域</b>　切主题 · 复制订阅地址 · 待排胶囊拖入日期格 · 点对勾标记完成 · 右键任务条 · 添加任务</div>
+    </div>
+
+    <!-- ================= 文档 ================= -->
+    <div class="doc">
+
+      <section id="p1">
+        <div class="num">01 / 产品说明</div>
+        <h3>是什么，解决什么问题，我负责哪一部分</h3>
+        <p>这是一个运行在本机的 macOS 应用，没有账号也没有云端。使用场景是多线并行：论文、课程、求职三条长周期的事同时推进，读书会、组会、每周固定更新这类短事项穿插其间，两类任务的时间尺度相差一个数量级。</p>
+        <p>问题不在于缺少记录。任务都在清单里，但清单是并列的，不占时间：看不出这个月哪几段被占满，看不出长任务被短事项切成了什么形状，也看不出某件事搁置了多久。缺的是时间占用，也就是排期的依据。</p>
+        <p>产品由我设计与推动。代码用 AI 编程工具按规格生成，我负责定义需求、判断方案取舍、归因缺陷与逐版验收。</p>
+        <table class="spec">
+          <tr><th>项目</th><th>说明</th></tr>
+          <tr><td>角色</td><td>产品负责人，独立完成需求定义、方案选型与版本验收</td></tr>
+          <tr><td>使用者</td><td>30 余位 Mac 用户，以同学、朋友及其同事为主</td></tr>
+          <tr><td>周期</td><td>2026 年 9 月 29 日至 10 月 23 日，24 天，7 个版本</td></tr>
+          <tr><td>交付物</td><td>可安装的桌面应用、版本更新记录、日历订阅能力</td></tr>
+        </table>
+        <p>要做到的事只有一件：<b>让每件事在日历上占住它真实需要的时间长度</b>。</p>
+      </section>
+
+      <section id="p2">
+        <div class="num">02 / 设计思路</div>
+        <h3>三个判断，决定了这个界面的形状</h3>
+        <p>界面不是按功能模块拼起来的，是按三个判断长出来的。每个判断都对应一处具体的交互，也都在后来的试用里被验证过。</p>
+        <div class="pr">
+          <div class="t"><span>01</span>任务占时间，不占位置</div>
+          <p>清单里的任务只有名字，月历里的任务有起点和跨度。所以排期是一次拖动：把待排胶囊拖到某一天，任务条沿日期格横向延伸，两端各有一个把手可单独调整开始与结束。拖完之后看到的不是「已添加」，而是这个月多了几天被占住。</p>
+        </div>
+        <div class="pr">
+          <div class="t"><span>02</span>完成要留痕，也要可逆</div>
+          <p>任务完成后如果直接从界面消失，用户无法判断是操作成功还是出了错。所以完成改为淡化留痕，条目仍然占位。重复任务按天展开成逐日实例，每天单独完成、单独取消，误触不会污染整条任务。</p>
+        </div>
+        <div class="pr">
+          <div class="t"><span>03</span>能力借系统，不必自建</div>
+          <p>提醒与跨场景可见交给系统日历，应用只负责生成订阅源。这样不需要申请写入权限，也没有弹窗，数据仍然不出本机。代价是只读单向、依赖应用常驻，这两条在界面和说明里都写明了。</p>
+        </div>
+        <p>界面按使用顺序自上而下，所有可写操作都收在最上面一张卡片里，往下依次是订阅状态、待排任务、月历。日历本身固定 6×7 格，上下月的日期淡出显示，保证任何一个月的版式高度一致。</p>
+        <table class="spec narrow">
+          <tr><th>区域</th><th>回答的问题</th><th>主要内容</th></tr>
+          <tr><td>顶部卡片</td><td>现在几月，我要加什么</td><td>月份切换、回到今天、同步与主题、输入行</td></tr>
+          <tr><td>订阅横幅</td><td>任务进了系统日历吗</td><td>订阅地址、复制、帮助、关闭</td></tr>
+          <tr><td>待排行</td><td>还有什么没安排</td><td>未排期任务胶囊，可拖入月历</td></tr>
+          <tr><td>月历网格</td><td>哪几天被占住了</td><td>跨日任务条、同泳道分层、完成与同步标识</td></tr>
+        </table>
+      </section>
+
+      <section id="p3">
+        <div class="num">03 / 迭代经历</div>
+        <h3>7 个版本，每一版对应一条具体反馈</h3>
+        <p>初版只跑通最基本的一套：月历、拖拽排期、本地存储。之后 6 个版本的改动全部来自试用者提出的具体问题，按影响程度排序处理，阻断使用的优先，影响理解的其次，表达与布局最后。</p>
+        <div class="tline">
+          <div class="it">
+            <div class="who">v1.9 · 试用者反馈</div>
+            <div class="h">拖到一半，跨过日期边界就断了</div>
+            <div class="b">初版的拖动按像素跟随，跨行时坐标换算失效。改为<em>按指针所在日期格吸附</em>，支持连续跨行，斜向跨行也不断线。</div>
+          </div>
+          <div class="it">
+            <div class="who">v2.0 · 试用者反馈</div>
+            <div class="h">同一天有两件事，就叠在一起看不清</div>
+            <div class="b">固定行高承载不了并行的任务。改为<em>同日任务分泳道显示</em>，任务条高度随泳道数量自适应；同时修掉窗口缩小时标题挤压的问题，两条同等级反馈合并在一个版本处理。</div>
+          </div>
+          <div class="it">
+            <div class="who">v2.1 · 试用者反馈</div>
+            <div class="h">点完成后任务没了，不知道算不算成功</div>
+            <div class="b">完成被理解成了删除。改为<em>粒子消散并淡化留痕</em>；同时周期任务改为按天展开为逐日实例，不必每天手动新建。</div>
+          </div>
+          <div class="it">
+            <div class="who">v2.2 · 需求提出</div>
+            <div class="h">希望能进系统日历，到点有提醒</div>
+            <div class="b">直接写入系统提醒事项的链路在几十轮调试中始终无法稳定复现。放弃写入，改为<em>本地生成日历订阅源</em>，并在每条事件内写入提前一天的提醒。界面同版把工具栏、订阅栏与输入区合并成一张卡片。</div>
+          </div>
+          <div class="it">
+            <div class="who">v2.2.1 · 试用者反馈</div>
+            <div class="h">重复任务只能整体完成，误点也没法撤销</div>
+            <div class="b">根因是派生实例每次渲染都生成新的临时标识，完成操作找不到真实任务。改为<em>派生实例指回主任务</em>，完成与取消统一按主任务定位；已完成的条显示回退箭头，右键可取消完成。</div>
+          </div>
+          <div class="it">
+            <div class="who">v2.2.2 · 试用者反馈</div>
+            <div class="h">窗口关掉之后再点图标，没有反应</div>
+            <div class="b">窗口重开的几种场景级做法都会出现重复窗口或多余设置窗。最终<em>移除场景式入口，窗口交由应用层托管</em>，关闭后可原样恢复。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="p4">
+        <div class="num">04 / 产品效果</div>
+        <h3>30 余人试用，反馈基本在一个版本内闭环</h3>
+        <div class="kpi">
+          <div><div class="v">30+</div><div class="k">试用用户，均为 Mac 用户</div></div>
+          <div><div class="v">10 位</div><div class="k">给出可执行意见，约占试用者三分之一</div></div>
+          <div><div class="v">91%</div><div class="k">反馈转化为改动并复验，11 条中 10 条</div></div>
+        </div>
+        <p>11 条反馈里 10 条都落在某一个版本内完成改动并复验，平均一个版本 3 天多。剩下的 1 条不是缺陷：反馈的日期不一致，排查结果是订阅缓存未刷新，处理方式是在帮助里写清使用前提，没有改动代码。</p>
+        <p>试用者以同学、朋友及其同事为主，反馈通过口头、截图与聊天记录收集，没有接入埋点。样本有覆盖但不构成统计抽样，因此这里只给过程性结论，不宣称留存率一类的指标。</p>
+      </section>
+
+      <footer>
+        本页为产品展示：界面按 v2.2.2 源码还原，配色取默认主题「薄荷巧克力」，任务与日期为示例内容；试用与反馈数据来自实际使用记录。
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 主题（取自源码 Theme.all，浅色） ================= */
+const THEMES = {
+  mintChocolate:{name:'薄荷巧克力', r:12, primary:'#6FBF9F', accent:'#7D5D45', accentLight:'#EFE6DC',
+    page:'#F5FAF7', card:'#FFFFFF', input:'#EAF4EF', t1:'#2E221B', t2:'#7A6858', t3:'#A7B8AC',
+    border:'#D9E8E0', divider:'#E8F1EC',
+    tags:['#7FD6B5','#B9D98E','#8A6A52','#F6EEE0','#E0D3B2','#B0C2A2','#D48F99','#97B4C6']},
+  lemonSoda:{name:'柠檬汽水', r:14, primary:'#E5CD6D', accent:'#55C2AE', accentLight:'#DFF6EF',
+    page:'#FAFBF5', card:'#FFFFFF', input:'#EEF5F1', t1:'#203C35', t2:'#5F786D', t3:'#9FB3AA',
+    border:'#DBE9E2', divider:'#EAF2ED',
+    tags:['#EBD87E','#ACD98E','#86C7DD','#9CD9BC','#E39086','#EDC4A8','#F5F8F2','#B0BDC4']},
+  chocolateCocoa:{name:'巧克力可可', r:10, primary:'#9C6E48', accent:'#D2A75C', accentLight:'#F7EDD9',
+    page:'#FAF6EF', card:'#FFFDF8', input:'#F2EBDD', t1:'#3B2A1E', t2:'#7A654F', t3:'#B09F89',
+    border:'#E6DBC9', divider:'#F0E9DB',
+    tags:['#A8825C','#6B4A33','#D8AE6C','#F5EBD9','#E0D2B0','#A9CE93','#D48F99','#97B4C6']},
+  peachBubble:{name:'蜜桃气泡', r:14, primary:'#E4A98E', accent:'#68B7D4', accentLight:'#E5F3F8',
+    page:'#FCF8F4', card:'#FFFFFF', input:'#F6EEE9', t1:'#4C3125', t2:'#8A6E5F', t3:'#BAA79E',
+    border:'#ECDED5', divider:'#F5ECE6',
+    tags:['#ECB49E','#F0D2A8','#8EC9DE','#F7EFDF','#B0C2A2','#D48F99','#B4ABC8','#B5C0C7']},
+  seaSaltCaramel:{name:'海盐焦糖', r:10, primary:'#B07C53', accent:'#5C9AB8', accentLight:'#E4F1F6',
+    page:'#FBF8F2', card:'#FFFDF8', input:'#F4EDDD', t1:'#3A2B20', t2:'#7C6A55', t3:'#9FAEBA',
+    border:'#E8DEC9', divider:'#F3EDE0',
+    tags:['#CCA87A','#79AEC8','#F4EBD8','#E4D5AC','#B0C2A2','#C07166','#B4ABC8','#B5C0C7']},
+  matchaLatte:{name:'抹茶拿铁', r:12, primary:'#90BC7D', accent:'#D0AD6C', accentLight:'#F7F0DD',
+    page:'#FAF9F3', card:'#FFFFFF', input:'#F3EEE1', t1:'#2C3424', t2:'#6C7A5E', t3:'#A3AE95',
+    border:'#E6DFC8', divider:'#F1EEE2',
+    tags:['#A3CF8B','#F8F4E8','#DECFA8','#B0C2A2','#D8BC62','#D48F99','#9AB8CB','#B09C86']}
+};
+
+/* ================= 示例数据 ================= */
+// 列 0 为周一，与源码 weekdayHeader 一致；行 0 至 5
+const POOL = [
+  {t:'读 Keller 论文', c:0},
+  {t:'写周报', c:7},
+  {t:'投递材料改版', c:1},
+  {t:'体检预约', c:6}
+];
+
+// 2026 年 12 月：12.1 为周二 → 首格为 11.30（周一）
+const START = new Date(2026, 10, 30);
+const TODAY = new Date(2026, 11, 1);
+
+let TASKS = [
+  {t:'开题初稿', s:1, e:3, r:0, c:0, done:true,  sync:true},   // 12.1 至 12.3
+  {t:'组会汇报', s:4, e:4, r:0, c:7, done:false, sync:true},   // 12.4
+  {t:'论文二稿', s:0, e:4, r:1, c:1, done:false, sync:true},   // 12.7 至 12.11
+  {t:'读书会',   s:4, e:4, r:1, c:6, done:false, sync:false},  // 12.11
+  {t:'面试准备', s:0, e:4, r:2, c:7, done:false, sync:true},   // 12.14 至 12.18
+  {t:'健身',     s:1, e:1, r:2, c:4, done:true,  sync:true, rep:true},
+  {t:'健身',     s:3, e:3, r:2, c:4, done:false, sync:true, rep:true},
+  {t:'课程作业', s:0, e:2, r:3, c:6, done:false, sync:true},   // 12.21 至 12.23
+  {t:'求职投递', s:3, e:3, r:3, c:5, done:false, sync:true},   // 12.24
+  {t:'月度复盘', s:0, e:2, r:4, c:0, done:false, sync:true}    // 12.28 至 12.30
+];
+
+let themeId = 'mintChocolate';
+let theme = THEMES[themeId];
+let colorIndex = 0;
+let repeatIdx = 0;
+const REPEAT = ['不重复','每天','每周','每月'];
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ================= 工具 ================= */
+function hex2rgb(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+function rgb2css(r,g,b,a){ return a===undefined ? 'rgb('+r+','+g+','+b+')' : 'rgba('+r+','+g+','+b+','+a+')'; }
+// SwiftUI: Color.opacity 与 mix(col, card, 0.10)
+function mixWhite(hex,f){
+  const c = hex2rgb(hex);
+  return rgb2css(Math.round(c[0]*(1-f)+255*f), Math.round(c[1]*(1-f)+255*f), Math.round(c[2]*(1-f)+255*f));
+}
+function darken(hex,f){
+  const c = hex2rgb(hex);
+  return rgb2css(Math.round(c[0]*(1-f)), Math.round(c[1]*(1-f)), Math.round(c[2]*(1-f)));
+}
+function luminance(hex){
+  const c = hex2rgb(hex).map(v => { v/=255; return v<=.03928 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); });
+  return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+function textOn(hex){ return luminance(hex) > 0.62 ? theme.t1 : '#FCF8F2'; }
+
+function iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function sameDay(a,b){ return iso(a) === iso(b); }
+
+/* ================= 主题应用 ================= */
+function applyTheme(id){
+  themeId = id; theme = THEMES[id];
+  const root = document.documentElement.style;
+  const w = $('#macwin');
+  w.style.setProperty('--primary', theme.primary);
+  w.style.setProperty('--accent', theme.accent);
+  w.style.setProperty('--accent-light', theme.accentLight);
+  w.style.setProperty('--page', theme.page);
+  w.style.setProperty('--card', theme.card);
+  w.style.setProperty('--input', theme.input);
+  w.style.setProperty('--t1', theme.t1);
+  w.style.setProperty('--t2', theme.t2);
+  w.style.setProperty('--t3', theme.t3);
+  w.style.setProperty('--border', theme.border);
+  w.style.setProperty('--divider', theme.divider);
+  w.style.setProperty('--radius', theme.r + 'px');
+  $('#dots').innerHTML = theme.tags.map((c,i) =>
+    '<div class="dot' + (i===colorIndex?' on':'') + '" data-i="' + i + '" style="background:' + c + '" title="选择任务颜色"></div>'
+  ).join('');
+  $$('#dots .dot').forEach(d => d.onclick = () => {
+    colorIndex = +d.dataset.i;
+    $$('#dots .dot').forEach(x => x.classList.toggle('on', x === d));
+  });
+  layout();
+}
+
+/* ================= 月历格 ================= */
+function buildGrid(){
+  const grid = $('#grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 42; i++){
+    const d = new Date(START.getFullYear(), START.getMonth(), START.getDate() + i);
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (d.getMonth() !== 11) cell.classList.add('out');
+    if (sameDay(d, TODAY)) cell.classList.add('today');
+    cell.dataset.i = i;
+    cell.innerHTML = '<div class="no">' + d.getDate() + '</div>';
+    cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drop'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drop'));
+    cell.addEventListener('drop', e => {
+      e.preventDefault();
+      cell.classList.remove('drop');
+      const idx = +e.dataTransfer.getData('text/plain');
+      if (isNaN(idx) || !POOL[idx]) return;
+      schedule(idx, i);
+    });
+    grid.appendChild(cell);
+  }
+}
+
+/* ================= 泳道与任务条 ================= */
+function rowLanes(r){
+  const items = TASKS.filter(k => k.r === r).sort((a,b) => a.s - b.s);
+  const lanes = [];
+  items.forEach(it => {
+    let placed = false;
+    for (const lane of lanes){
+      if (lane[lane.length-1].e < it.s){ lane.push(it); placed = true; break; }
+    }
+    if (!placed) lanes.push([it]);
+  });
+  return lanes;
+}
+
+function layout(){
+  const gw = $('#gridwrap').getBoundingClientRect();
+  const sf = scaleFactor();
+  const bars = $('#bars');
+  bars.innerHTML = '';
+  const cellW = gw.width / sf / 7;
+  const cellH = gw.height / sf / 6;
+  const maxLanes = Math.max(1, [0,1,2,3,4,5].map(r => rowLanes(r).length).reduce((a,b)=>Math.max(a,b),1));
+  const barH = Math.min(24, Math.max(14, (cellH - 32) / maxLanes - 2));
+  const topPad = Math.min(22, Math.max(14, cellH * 0.30));
+
+  for (let r = 0; r < 6; r++){
+    let curY = topPad;
+    rowLanes(r).forEach(lane => {
+      const laneH = barH;
+      lane.forEach(k => {
+        const width = (k.e - k.s + 1) * cellW - 4;
+        const x = k.s * cellW + 2;
+        const y = r * cellH + curY;
+        bars.appendChild(makeBar(k, x, y, width, laneH));
+      });
+      curY += laneH + 3;
+    });
+  }
+  updateSyncCount();
+}
+
+function makeBar(k, x, y, width, h){
+  const tagHex = theme.tags[k.c % theme.tags.length];
+  const base = mixWhite(tagHex, 0.10);
+  const fill = k.done ? rgbaOf(tagHex, 0.36) : base;
+  const txtCol = k.done ? theme.t3 : textOn(base);
+  const handle = darken(tagHex, 0.15);
+
+  const el = document.createElement('div');
+  el.className = 'bar' + (k.done ? ' done' : '');
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.width = width + 'px';
+  el.style.height = h + 'px';
+  el.style.background = fill;
+  el.style.border = '1px solid ' + (k.done ? rgbaOf(tagHex, 0.11) : rgbaOf(tagHex, 0.30));
+  el.style.color = txtCol;
+
+  const tracking = Math.min(9, Math.max(0, (width - 90) / 40));
+  const padL = (k.s === 0 ? 13 : 6);
+  const padR = (k.e === 4 || k.e === 6 ? 13 : 6);
+
+  const hStyle = k.done
+    ? 'background:' + rgbaOf(handle, 0.30) + ';opacity:1'
+    : 'background:' + handle + ';opacity:.4';
+  el.innerHTML =
+    '<div class="h l" style="' + hStyle + '"></div>' +
+    '<div class="h r" style="' + hStyle + '"></div>' +
+    '<div class="txt" style="padding-left:' + (k.done ? 6 : padL) + 'px;padding-right:' + (k.done ? 6 : 22) + 'px">' +
+      (k.sync && !k.done
+        ? '<svg viewBox="0 0 12 12" style="opacity:.72"><rect x="1.4" y="2.6" width="9.2" height="8" rx="1.4"/><line x1="1.4" y1="5" x2="10.6" y2="5"/><line x1="4" y1="1.6" x2="4" y2="3.4"/><line x1="8" y1="1.6" x2="8" y2="3.4"/><polyline points="7.6,7.4 8.6,8.4 10.2,6.8" style="stroke-width:1.6"/></svg>'
+        : '') +
+      '<span class="name" style="letter-spacing:' + (0.3 + tracking) + 'px">' + k.t + '</span>' +
+    '</div>' +
+    '<div class="done" style="border-color:' + rgbaOf(txtCol, .65) + ';background:' + fill + '">' +
+      (k.done
+        ? '<svg viewBox="0 0 9 9"><path d="M7.6 4.2H3.4"/><polyline points="5.4,2 3.2,4.2 5.4,6.4"/></svg>'
+        : '<svg viewBox="0 0 8 8"><polyline points="1.2,4.2 3.2,6.2 6.8,1.8"/></svg>') +
+    '</div>';
+
+  el.querySelector('.done').addEventListener('click', e => {
+    e.stopPropagation();
+    k.done = !k.done;
+    layout();
+    toast(k.done
+      ? (k.rep ? '已标记这一天完成，其余日期不受影响' : '已标记完成，任务条淡化留痕')
+      : '已恢复，这一天的完成状态被取消');
+  });
+
+  el.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    openCtx(e.clientX, e.clientY, k);
+  });
+
+  return el;
+}
+function rgbaOf(hex,a){
+  const c = hex2rgb(hex);
+  return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+}
+function rgbaOfColor(css,a){
+  if (css.startsWith('rgb(')){
+    return css.replace('rgb(', 'rgba(').replace(')', ',' + a + ')');
+  }
+  return 'rgba(0,0,0,' + a + ')';
+}
+
+/* ================= 待排 ================= */
+function buildPool(){
+  const row = $('#poolrow');
+  row.innerHTML = '';
+  if (!POOL.length){
+    row.innerHTML = '<div class="emptypool">暂无待排任务——输入任务后，把它拖到日历任意日期即可排期</div>';
+    return;
+  }
+  POOL.forEach((p, i) => {
+    const c = theme.tags[p.c % theme.tags.length];
+    const el = document.createElement('div');
+    el.className = 'chipcap';
+    el.draggable = true;
+    el.dataset.i = i;
+    el.style.background = rgbaOf(c, 0.12);
+    el.style.border = '1px solid ' + rgbaOf(c, 0.40);
+    el.style.boxShadow = '0 1px 2px rgba(0,0,0,.03)';
+    el.innerHTML = '<span class="c" style="background:' + c + '"></span>' + p.t +
+      '<span class="x" title="删除任务"><svg viewBox="0 0 11 11"><circle cx="5.5" cy="5.5" r="4.9"/><line x1="3.8" y1="3.8" x2="7.2" y2="7.2"/><line x1="7.2" y1="3.8" x2="3.8" y2="7.2"/></svg></span>';
+    el.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', i);
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+    el.querySelector('.x').addEventListener('click', e => {
+      e.stopPropagation();
+      POOL.splice(i, 1);
+      buildPool();
+      toast('已删除待排任务');
+    });
+    row.appendChild(el);
+  });
+}
+
+function schedule(poolIdx, cellIdx){
+  const p = POOL[poolIdx];
+  const row = Math.floor(cellIdx / 7);
+  const col = cellIdx % 7;
+  const start = Math.max(0, col - 1);
+  const end = Math.min(6, col + 1);
+  const busy = TASKS.filter(k => k.r === row && !(k.e < start || k.s > end));
+  if (busy.length >= 3){ toast('这一天已经排满，先移开一条任务'); return; }
+  TASKS.push({t:p.t, s:col, e:Math.min(6, col+1), r:row, c:p.c, done:false, sync:true});
+  POOL.splice(poolIdx, 1);
+  buildPool();
+  layout();
+  const d = new Date(START.getFullYear(), START.getMonth(), START.getDate() + cellIdx);
+  toast('已排入 ' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日，跨度 2 天');
+}
+
+/* ================= 右键菜单 ================= */
+function scaleFactor(){
+  const w = $('#macwin').getBoundingClientRect().width;
+  return w > 0 ? w / 980 : 1;
+}
+function appCoords(cx, cy){
+  const r = $('#app').getBoundingClientRect();
+  const s = scaleFactor();
+  return {x:(cx - r.left) / s, y:(cy - r.top) / s};
+}
+
+function openCtx(cx, cy, k){
+  const m = $('#ctx');
+  m.innerHTML = '';
+  const rows = [
+    [k.sync ? '取消同步到日历订阅' : '同步到日历订阅', () => { k.sync = !k.sync; layout(); toast(k.sync ? '已恢复写入日历订阅' : '已从日历排除，任务仍在应用内'); }],
+    ['SEP'],
+    [k.done ? '取消完成' : '标记完成', () => { k.done = !k.done; layout(); toast(k.done ? '已标记完成' : '已取消完成'); }],
+    ['SEP'],
+    ['移除排期（回到待排列表）', () => { POOL.push({t:k.t, c:k.c}); TASKS = TASKS.filter(t => t !== k); buildPool(); layout(); toast('已回到待排列表'); }],
+    ['SEP'],
+    ['删除任务', () => { TASKS = TASKS.filter(t => t !== k); layout(); toast('已删除任务'); }]
+  ];
+  rows.forEach(r => {
+    const d = document.createElement('div');
+    if (r[0] === 'SEP'){ d.className = 'sep'; m.appendChild(d); return; }
+    d.textContent = r[0];
+    d.onclick = () => { m.classList.remove('on'); r[1](); };
+    m.appendChild(d);
+  });
+  m.classList.add('on');
+  const pos = appCoords(cx, cy);
+  m.style.left = Math.min(pos.x + 4, 700) + 'px';
+  m.style.top = Math.min(pos.y + 4, 520) + 'px';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#ctx') && !e.target.closest('.bar')) $('#ctx').classList.remove('on');
+  if (!e.target.closest('#themepop') && !e.target.closest('#themebtn')) $('#themepop').classList.remove('on');
+  if (!e.target.closest('#helppop') && !e.target.closest('#helpbtn')) $('#helppop').classList.remove('on');
+});
+
+/* ================= 顶栏交互 ================= */
+$('#prev').onclick = () => toast('演示数据固定在 2026 年 12 月');
+$('#next').onclick = () => toast('演示数据固定在 2026 年 12 月');
+$('#gotoday').onclick = () => toast('今天 · 2026 年 12 月 1 日');
+
+let bannerOn = true;
+$('#syncbtn').onclick = () => {
+  bannerOn = !bannerOn;
+  $('#banner').classList.toggle('off', !bannerOn);
+  toast(bannerOn ? '日历订阅已开启' : '日历订阅已关闭');
+};
+$('#pinbtn').onclick = () => toast('固定到桌面会把窗口钉在壁纸之上（Cmd+P 同效）');
+$('#modebtn').onclick = () => toast('深色模式需在应用内切换，本页只演示浅色');
+$('#bclose').onclick = () => {
+  $('#banner').classList.add('off');
+  bannerOn = false;
+  toast('横幅已隐藏，可在帮助中重新显示');
+};
+$('#copybtn').onclick = () => {
+  const url = 'http://127.0.0.1:8765/desktop-task-calendar.ics';
+  const done = () => {
+    const b = $('#copybtn');
+    b.textContent = '已复制 ✓';
+    setTimeout(() => b.textContent = '复制订阅地址', 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, done);
+  else done();
+};
+
+/* 主题面板 */
+$('#themebtn').onclick = e => {
+  e.stopPropagation();
+  const p = $('#themepop');
+  p.innerHTML = Object.keys(THEMES).map(id => {
+    const t = THEMES[id];
+    return '<div class="item" data-id="' + id + '">' +
+      '<span class="sw" style="background:' + t.primary + '"></span>' +
+      '<span>' + t.name + '</span><span class="sp"></span>' +
+      (id === themeId ? '<svg viewBox="0 0 10 10"><polyline points="1.2,5 4,8 8.8,1.6"/></svg>' : '') +
+      '</div>';
+  }).join('');
+  p.classList.add('on');
+  const r = $('#themebtn').getBoundingClientRect();
+  const s = scaleFactor();
+  const appRect = $('#app').getBoundingClientRect();
+  p.style.left = ((r.right - appRect.left) / s - 196) + 'px';
+  p.style.top = ((r.bottom - appRect.top) / s + 6) + 'px';
+  $$('#themepop .item').forEach(it => it.onclick = () => {
+    applyTheme(it.dataset.id);
+    p.classList.remove('on');
+    buildPool();
+    toast('主题：' + THEMES[it.dataset.id].name);
+  });
+};
+
+/* 订阅帮助 */
+$('#helpbtn').onclick = e => {
+  e.stopPropagation();
+  const p = $('#helppop');
+  const r = $('#helpbtn').getBoundingClientRect();
+  const wr = $('#macwin').getBoundingClientRect();
+  p.classList.add('on');
+  const s = scaleFactor();
+  const appRect = $('#app').getBoundingClientRect();
+  p.style.left = Math.max(8, ((r.left - appRect.left) / s - 190)) + 'px';
+  p.style.top = ((r.bottom - appRect.top) / s + 6) + 'px';
+};
+
+/* 输入行 */
+function addTask(){
+  const v = $('#newtitle').value.trim();
+  if (!v){ toast('先输入任务名称'); return; }
+  POOL.push({t:v, c:colorIndex});
+  $('#newtitle').value = '';
+  buildPool();
+  toast('已加入待排，拖到日期格即可排期');
+}
+$('#addbtn').onclick = addTask;
+$('#newtitle').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+$('#repchip').onclick = () => {
+  repeatIdx = (repeatIdx + 1) % 4;
+  $('#replabel').textContent = REPEAT[repeatIdx];
+  toast('重复规则：' + REPEAT[repeatIdx]);
+};
+
+function updateSyncCount(){ /* 顶栏无计数，保持源码结构 */ }
+
+/* ================= 提示 ================= */
+let tmr;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(tmr);
+  tmr = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+/* ================= 启动 ================= */
+buildGrid();
+applyTheme('mintChocolate');
+buildPool();
+layout();
+window.addEventListener('resize', layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
+if ('ResizeObserver' in window) new ResizeObserver(() => layout()).observe($('#gridwrap'));
+</script>
+</body>
+</html>

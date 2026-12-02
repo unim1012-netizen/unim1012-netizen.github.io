@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Uni Wang · AI 产品经理实习：实习经历、两个产品项目与开源小工具">
+<title>Uni Wang</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F7F5EF;
+  --card:#FFFDF8;
+  --ink:#1E231E;
+  --ink2:#5B6159;
+  --line:#E2DED2;
+  --line2:#EDEAE0;
+  --teal:#1F5C4B;
+  --red:#C6402A;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.72 var(--sans);-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+button{font-family:var(--sans);}
+::selection{background:var(--red);color:#fff;}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;}
+
+.shell{max-width:1160px;margin:0 auto;padding:0 36px;display:grid;grid-template-columns:372px minmax(0,1fr);}
+
+/* ============ 左栏 ============ */
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:46px 40px 30px 0;border-right:1px solid var(--line);}
+.kicker{display:flex;align-items:center;gap:8px;font:500 12px var(--sans);color:var(--ink2);letter-spacing:.1em;}
+.kicker i{width:7px;height:7px;background:var(--red);border-radius:1px;flex:none;}
+.kicker-sub{margin:7px 0 0 15px;font:400 11.5px/1.6 var(--sans);color:#8A8E84;letter-spacing:.05em;}
+h1{margin-top:18px;font:900 42px/1.08 var(--serif);letter-spacing:.005em;}
+.role{margin-top:12px;font:500 16px/1.5 var(--sans);color:var(--teal);letter-spacing:.01em;}
+.intro{margin-top:14px;font:400 13.8px/1.85 var(--sans);color:var(--ink2);}
+.rail-nav{display:grid;gap:0;margin-top:26px;}
+.rail-nav a{display:flex;align-items:center;gap:12px;padding:7px 0;font:500 11.5px var(--sans);letter-spacing:.18em;color:#8A8F85;text-transform:uppercase;transition:color .2s;}
+.rail-nav a i{width:26px;height:1px;background:#CFCABC;transition:width .25s,background .25s;}
+.rail-nav a:hover{color:var(--ink);}
+.rail-nav a:hover i{width:42px;background:var(--teal);}
+.rail-nav a.active{color:var(--ink);}
+.rail-nav a.active i{width:42px;background:var(--teal);}
+
+.rail-foot{margin-top:auto;padding-top:16px;}
+.rail-foot a{display:block;font:500 12.5px var(--sans);color:var(--ink);border-bottom:1px solid transparent;width:fit-content;}
+.rail-foot a:hover{color:var(--red);border-color:var(--red);}
+.rail-foot .avail{margin-top:10px;font:400 11.5px/1.7 var(--sans);color:var(--ink2);}
+.rail-foot .edit-link{margin-top:14px;border:none;background:transparent;padding:0;font:500 11.5px var(--sans);color:#9A9E94;cursor:pointer;letter-spacing:.04em;}
+.rail-foot .edit-link:hover{color:var(--teal);}
+
+
+/* 左栏能力 */
+.rail-skills{margin-top:18px;}
+.rail-skills h4{font:600 10.5px var(--sans);color:var(--teal);letter-spacing:.12em;padding-bottom:7px;border-bottom:1px solid var(--line2);}
+.rail-skills p{margin-top:7px;font:400 11.2px/1.65 var(--sans);color:var(--ink2);}
+.rail-skills p b{color:var(--ink);font-weight:600;margin-right:4px;}
+
+/* 荣誉与校园 */
+.extras{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:5px;}
+.extras div{font:400 11.8px/1.7 var(--sans);color:var(--ink2);}
+.extras span{display:inline-block;min-width:34px;margin-right:8px;font:600 10.5px var(--sans);color:var(--teal);letter-spacing:.1em;}
+
+.rail{max-height:100vh;overflow-y:auto;scrollbar-width:thin;}
+
+/* ============ 右栏 ============ */
+main{min-width:0;padding:46px 0 40px 52px;}
+section{padding-bottom:42px;margin-bottom:44px;border-bottom:1px solid var(--line);}
+section:last-of-type{border-bottom:none;margin-bottom:26px;}
+.eyebrow{font:600 11px var(--sans);color:var(--red);letter-spacing:.16em;text-transform:uppercase;}
+h2{margin-top:8px;font:700 25px/1.3 var(--serif);letter-spacing:.01em;}
+.sec-note{margin-top:6px;font:400 12.5px var(--sans);color:var(--ink2);}
+
+/* 实习 */
+.job{margin-top:24px;}
+.job-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.job-top h3{font:700 21px/1.4 var(--serif);}
+.job-top .period{font:500 12px var(--sans);color:var(--ink2);letter-spacing:.04em;white-space:nowrap;}
+.job-meta{margin-top:3px;font:500 12.5px var(--sans);color:var(--teal);}
+.lead{margin-top:10px;font:400 13.8px/1.8 var(--sans);color:var(--ink);}
+
+/* 指标 */
+.metrics{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:14px;padding:12px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);}
+.metrics div{display:flex;align-items:baseline;gap:6px;}
+.metrics b{font:700 18px var(--serif);color:var(--teal);}
+.metrics span{font:400 11px var(--sans);color:var(--ink2);letter-spacing:.02em;}
+
+/* 要点 */
+.points{list-style:none;display:grid;gap:5px;margin-top:10px;}
+.points li{position:relative;padding-left:13px;font:400 13.3px/1.78 var(--sans);color:var(--ink);}
+.points li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;background:var(--red);border-radius:1px;}
+.points li b{font-weight:600;}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.tag{font:500 10.5px var(--sans);color:var(--teal);background:rgba(31,92,75,.05);border:1px solid rgba(31,92,75,.15);border-radius:3px;padding:2px 6px;}
+
+/* 项目 */
+.proj{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:22px 24px 20px;}
+.proj-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+.proj-top h3{font:700 19px/1.4 var(--serif);}
+.proj-role{margin-top:2px;font:500 12px var(--sans);color:var(--teal);}
+.proj-period{font:500 11.5px var(--sans);color:var(--ink2);letter-spacing:.03em;white-space:nowrap;}
+.proj-desc{margin-top:9px;font:400 13px/1.75 var(--sans);color:var(--ink2);}
+.proj .metrics{margin-top:12px;padding:10px 0;}
+.proj .metrics b{font-size:16px;}
+.proj .points{margin-top:9px;}
+.proj .points li{font-size:12.6px;line-height:1.72;}
+.proj-foot{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+
+
+.p-sec{margin-top:11px;}
+.p-sec b{display:block;font:600 11.5px var(--sans);color:var(--teal);letter-spacing:.08em;margin-bottom:3px;}
+.p-sec p{font:400 13px/1.78 var(--sans);color:var(--ink);}
+.p-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;}
+.p-mini{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border:1px solid rgba(31,92,75,.35);border-radius:4px;font:500 11.5px var(--sans);color:var(--teal);transition:all .2s;}
+.p-mini:hover{background:var(--teal);color:#fff;border-color:var(--teal);}
+.p-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:1px solid rgba(31,92,75,.35);border-radius:4px;font:500 12px var(--sans);color:var(--teal);transition:all .2s;}
+.p-btn:hover{background:var(--teal);color:#fff;border-color:var(--teal);}
+.proj-foot{gap:12px;}
+
+/* 小工具 */
+.tool-head{margin:26px 0 4px;display:flex;align-items:baseline;gap:10px;}
+.tool-head h3{font:600 13px var(--sans);letter-spacing:.08em;color:var(--ink);}
+.tool-head span{font:400 11px var(--sans);color:var(--ink2);}
+.tools{list-style:none;}
+.tools li{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);}
+.tools li:last-child{border-bottom:none;}
+.t-name{font:600 13px var(--sans);color:var(--ink);}
+.t-desc{display:block;margin-top:2px;font:400 12.2px/1.7 var(--sans);color:var(--ink2);}
+.tools a{font:500 12px var(--sans);color:var(--teal);white-space:nowrap;}
+.tools a:hover{color:var(--red);}
+.tools .none{font:400 11px var(--sans);color:#8A8F85;white-space:nowrap;}
+
+/* 背景 */
+.bg-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:34px;margin-top:22px;}
+.bg-col h3{font:600 11.5px var(--sans);color:var(--teal);letter-spacing:.1em;padding-bottom:7px;border-bottom:1px solid var(--line2);}
+.bg-list{list-style:none;display:grid;gap:9px;margin-top:10px;}
+.bg-list li{font:400 12.5px/1.65 var(--sans);color:var(--ink);}
+.bg-list li em{display:block;font-style:normal;font-size:11.2px;color:var(--ink2);margin-top:1px;}
+.bg-list li b{font-weight:600;}
+.kv{display:grid;gap:7px;margin-top:10px;}
+.kv div{font:400 12.2px/1.7 var(--sans);color:var(--ink2);}
+.kv b{display:block;font:500 11.2px var(--sans);color:var(--ink);margin-bottom:1px;}
+
+/* 页脚 */
+footer{padding:6px 0 34px;}
+.foot{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;font:400 12px var(--sans);color:var(--ink2);}
+.foot b{font:600 13px var(--serif);color:var(--ink);}
+.foot a{border-bottom:1px solid var(--line);}
+.foot a:hover{color:var(--red);border-color:var(--red);}
+.foot .copy{margin-left:auto;}
+
+
+/* 左栏教育 */
+.rail-edu{margin-top:22px;}
+.rail-edu h4{font:600 10.5px var(--sans);color:var(--teal);letter-spacing:.12em;padding-bottom:8px;border-bottom:1px solid var(--line2);}
+.rail-edu ul{list-style:none;display:grid;gap:8px;margin-top:10px;}
+.rail-edu li{font:400 11.5px/1.6 var(--sans);color:var(--ink2);}
+.rail-edu li b{display:block;font:600 12.5px var(--sans);color:var(--ink);}
+.rail-edu li em{display:block;font-style:normal;color:var(--ink2);font-size:10.5px;margin-top:1px;}
+
+/* 项目双列 */
+.proj-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:22px;}
+.proj-grid .proj{margin-top:0;padding:22px 24px 18px;display:flex;flex-direction:column;}
+.proj-grid .proj-top h3{font-size:19px;line-height:1.45;}
+.proj-grid .proj .points li{font-size:12.2px;line-height:1.7;}
+.proj-grid .proj-foot{margin-top:auto;padding-top:12px;}
+.metrics.stack{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.metrics.stack div{display:block;}
+.metrics.stack b{display:block;font-size:15px;}
+.metrics.stack span{display:block;margin-top:1px;font-size:10.5px;}
+.bg-grid.three{grid-template-columns:repeat(3,1fr);gap:26px;}
+
+/* ============ 编辑抽屉 ============ */
+.fab{position:fixed;right:20px;bottom:20px;z-index:70;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 12px var(--sans);cursor:pointer;box-shadow:0 8px 22px rgba(30,35,30,.09);transition:all .2s;}
+.fab:hover{border-color:var(--teal);color:var(--teal);}
+.editor{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(430px,92vw);background:var(--card);border-left:1px solid var(--line);display:none;flex-direction:column;box-shadow:-16px 0 40px rgba(30,35,30,.12);}
+.editor.open{display:flex;}
+.editor-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--line);}
+.editor-head h3{font:700 14.5px var(--serif);}
+.editor-close{border:none;background:transparent;font:500 12px var(--sans);color:var(--ink2);cursor:pointer;padding:5px 8px;border-radius:4px;}
+.editor-close:hover{color:var(--red);background:var(--bg);}
+.editor-body{flex:1;overflow-y:auto;padding:16px 20px 130px;}
+.editor-foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 16px;background:rgba(255,253,248,.96);border-top:1px solid var(--line);}
+.editor-foot .btn{flex:1;}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border-radius:5px;font:500 13px var(--sans);cursor:pointer;transition:all .2s;border:1px solid transparent;}
+.btn-sm{font-size:12px;padding:8px 12px;}
+.btn-primary{background:var(--teal);color:#fff;border-color:var(--teal);}
+.btn-primary:hover{background:#17493C;}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+.btn-ghost:hover{border-color:var(--ink2);}
+.f-sec{margin:18px 0 8px;font:600 11.5px var(--sans);color:var(--red);letter-spacing:.1em;}
+.f-hint{margin-bottom:14px;padding:10px 12px;background:var(--bg);border-radius:4px;font:400 11.3px/1.7 var(--sans);color:var(--ink2);}
+.f-card{border:1px solid var(--line);border-radius:5px;padding:12px;margin-bottom:10px;}
+.f-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:500 11.5px var(--sans);color:var(--ink2);}
+.f-del{border:none;background:transparent;color:var(--red);font:500 11px var(--sans);cursor:pointer;}
+.f-group{margin-bottom:8px;}
+.f-label{display:block;font:500 11px var(--sans);color:var(--ink2);margin-bottom:3px;}
+.f-input{width:100%;border:1px solid var(--line);border-radius:4px;background:#fff;padding:7px 9px;font:400 12.3px/1.6 var(--sans);color:var(--ink);resize:vertical;}
+.f-input:focus{outline:none;border-color:var(--teal);}
+.f-add{width:100%;padding:8px;border:1px dashed var(--line);background:transparent;border-radius:4px;color:var(--ink2);font:500 11.5px var(--sans);cursor:pointer;margin-bottom:6px;}
+.f-add:hover{border-color:var(--teal);color:var(--teal);}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:90;padding:10px 18px;background:var(--ink);color:#fff;border-radius:5px;font:400 12px var(--sans);opacity:0;pointer-events:none;transition:all .25s;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ============ 响应式 ============ */
+@media (max-width:960px){
+  .fab{display:none;}
+  .shell{grid-template-columns:1fr;padding:0 28px;}
+  .rail{position:static;height:auto;padding:44px 0 30px;border-right:none;border-bottom:1px solid var(--line);}
+  .rail-nav{grid-template-columns:repeat(3,auto);gap:0 22px;margin-top:24px;}
+  .rail-nav a{padding:6px 0;}
+  .rail-foot{margin-top:22px;padding-top:16px;border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;}
+  .rail-foot .avail{margin-top:0;width:100%;}
+  .rail-foot .edit-link{margin-top:0;margin-left:auto;}
+  main{padding:36px 0 20px;}
+  h1{font-size:36px;}
+}
+@media (max-width:760px){
+  .proj-grid{grid-template-columns:1fr;}
+  .bg-grid.three{grid-template-columns:1fr;gap:22px;}
+}
+@media (max-width:560px){
+  .shell{padding:0 20px;}
+  h1{font-size:32px;}
+  .role{font-size:14.5px;}
+  .bg-grid{grid-template-columns:1fr;gap:26px;}
+  .proj{padding:18px 16px;}
+  .job-top h3{font-size:19px;}
+  section{padding-bottom:32px;margin-bottom:32px;}
+}
+@media print{
+  .shell{display:block;}
+  .rail{position:static;height:auto;border:none;padding:0 0 18px;}
+  .rail-nav,.rail-foot .edit-link,.fab,.editor,.toast{display:none!important;}
+  main{padding:0;}
+  body{font-size:10.5pt;}
+  section{page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="rail" id="rail"></aside>
+  <main id="main">
+    <section id="work"></section>
+    <section id="projects"></section>
+    <footer id="foot"></footer>
+  </main>
+</div>
+
+<button class="fab" id="fab" aria-label="编辑内容">编辑内容</button>
+
+<div class="editor" id="editor" aria-hidden="true">
+  <div class="editor-head">
+    <h3>编辑页面内容</h3>
+    <button class="editor-close" id="editorClose">关闭</button>
+  </div>
+  <div class="editor-body" id="editorBody"></div>
+  <div class="editor-foot">
+    <button class="btn btn-primary btn-sm" id="btnSave">保存修改</button>
+    <button class="btn btn-ghost btn-sm" id="btnExport">导出 HTML 文件</button>
+    <button class="btn btn-ghost btn-sm" id="btnReset">恢复示例数据</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================================================================
+ * 页面内容数据 —— 只改这里，页面会自动跟着变。
+ * ================================================================ */
+const DEFAULT_DATA = /*__DATA_START__*/{
+  meta: {
+    name: "Uni Wang",
+    title: "AI 产品经理实习 · 用户研究与产品迭代",
+    avail: "2027 寒假 / 暑期 · 期望实习 3–6 个月",
+    location: "中国 · 上海",
+    email: "1879301600@qq.com",
+    intro: "伦理学硕士在读。哲学训练给我问题拆解与价值判断，产品实践给我把它落成需求、版本和上线结果的方法。"
+  },
+  social: [
+    { label: "邮箱", url: "mailto:1879301600@qq.com" },
+    { label: "GitHub", url: "https://github.com/unim1012-netizen" }
+  ],
+  education: [
+    {
+      period: "2026.09 — 至今",
+      school: "复旦大学",
+      major: "伦理学",
+      degree: "硕士研究生 · 在读",
+      desc: "",
+      highlights: []
+    },
+    {
+      period: "2023.07 — 2024.06",
+      school: "University of Aberdeen",
+      major: "Philosophy of Technology",
+      degree: "交换学习 · 中英联合培养",
+      desc: "技术哲学与科研伦理方向，参与中英联合科研项目。",
+      highlights: []
+    },
+    {
+      period: "2022.09 — 2026.06",
+      school: "武汉大学",
+      major: "哲学",
+      degree: "本科 · 学士学位",
+      desc: "GPA 专业前 1%。",
+      highlights: ["国家奖学金、三好学生"]
+    }
+  ],
+  experience: [
+    {
+      period: "2026.04 — 2026.06",
+      company: "杭州艾索教育科技有限公司",
+      project: "ERS-Link 产品体验优化",
+      role: "产品助理（远程）",
+      desc: "4 月以独立评测身份完成内测版四个板块的走查与优先级判断，5 月转入产品团队参与迭代，把 10 组建议拆成可执行需求与验收口径，最终 4 组进入上线。",
+      metrics: [
+        { b: "4", s: "个板块走查" },
+        { b: "16", s: "组用户旅程" },
+        { b: "19→14", s: "条问题归并" },
+        { b: "40%", s: "建议上线率" }
+      ],
+      bullets: [
+        "独立评测（4 月）：四个板块、16 组用户旅程逐屏走查，记录 19 条问题归并到 14 条，用 MoSCoW 定级筛出 4 条最高优先级，交付含问题清单、优先级与方案的诊断报告",
+        "转入迭代（5 月）：10 组建议拆成可执行需求与验收口径，与开发对齐排期，上线 4 组（40%），最高优先级 4 条中落地 3 条",
+        "上线内容：身份认证与可查证主页、内容质量门槛与评分降权、企业资源站由列表改为深度加工与订阅触达、活动报名表单化并增设话题投票",
+        "定位判断：资源站的形态调整由我提出定位判断与替代路径，最终进入迭代"
+      ],
+      tags: ["用户旅程", "MoSCoW 定级", "需求与验收", "迭代协作"]
+    }
+  ],
+  projects: [
+    {
+      tier: "main",
+      period: "2026.09 — 2026.12",
+      name: "520打卡小程序",
+      role: "产品负责人（独立设计，vibe coding 落地）",
+      flag: "",
+      desc: "",
+      sections: [
+        { label: "功能与定位", text: "面向 22 人师门的每日读写与体能打卡小程序，把「读书写作」与「身体健康」合进同一次打卡，用同一套记录与排名让每个人看见彼此的进度，让坚持从靠自觉变成互相监督。我负责需求整理、功能定义、页面设计与全部原型，开发用 vibe coding 完成。" },
+        { label: "产品迭代", text: "依据师门真实反馈完成多轮改动，写作与锻炼一度改为二选一、后按老师意见改回双项；榜单由单维拆为连胜 / 累计 / 字数 / 锻炼四条赛道；鼓励按钮接入语料库自动派发评论；心得增加公开开关；首页补齐今日打卡与班级完成率。" },
+        { label: "产品效果", text: "产品在师门内持续使用，22 人全程留在这套流程里，累计打卡 900+ 天、累计锻炼 15000+ 次；打卡成为日常互动的一部分，互相鼓励、互相陪伴。" }
+      ],
+      metrics: [
+        { b: "22 人", s: "师门全员使用" },
+        { b: "900+ 天", s: "累计打卡" },
+        { b: "15000+ 次", s: "累计锻炼" }
+      ],
+      bullets: [],
+      tags: [],
+      url: "",
+      detail: "project-520.html"
+    },
+    {
+      tier: "main",
+      period: "2026.09 — 2026.10",
+      name: "桌面任务日历",
+      role: "macOS 应用 · 独立产品负责人 · 开发者",
+      flag: "",
+      desc: "发现主流任务工具「排期不直观、默认上云、价格高」后，独立从 0 到 1 设计并开源的 macOS 本地任务日历：以拖拽排期为第一交互，纯本地零云，不需账号即可使用。",
+      metrics: [
+        { b: "24 天", s: "发布 7 个版本" },
+        { b: "30+", s: "位 Mac 用户试用" },
+        { b: "91%", s: "反馈闭环率" }
+      ],
+      bullets: [
+        "把「排期不直观」拆成三条可验证判据作为版本验收标准，按影响程度分层排优先级，11 条反馈中 10 条在同一版本内闭环",
+        "系统提醒事项写入不稳定，转向本地日历订阅通道，以零授权换可提醒，并把三项降级代价写进界面与使用说明"
+      ],
+      tags: ["产品设计", "关键决策", "SwiftUI"],
+      url: "https://github.com/unim1012-netizen/Desktop-Task-Calendar",
+      detail: "task-calendar.html"
+    },
+    {
+      tier: "mini",
+      period: "2026.09 — 至今",
+      name: "求职助手 · AI 岗位匹配分析",
+      desc: "Coze 14 节点工作流 + Cloudflare Workers，输入求职意向自动检索岗位并打分，零服务器成本上线。",
+      url: "https://github.com/unim1012-netizen/Job-Offer-Assistant",
+      role: "独立全栈开发",
+      bullets: [],
+      tags: []
+    },
+    {
+      tier: "mini",
+      period: "2026.09 — 至今",
+      name: "Markdown 转换器 · macOS 拖放式转换",
+      desc: "PDF / Word / PPT / Excel 拖到图标即转成同名 .md，AppleScript droplet，MIT 开源。",
+      url: "https://github.com/unim1012-netizen/markdown-converter-macos",
+      role: "独立开发者",
+      bullets: [],
+      tags: []
+    },
+    {
+      tier: "mini",
+      period: "2026.10 — 至今",
+      name: "humanities-paper-xray · 文科论文论证透视",
+      desc: "把通用论文分析流程改造为六要素论证深读框架，已开源，服务人文社科精读场景。",
+      url: "https://github.com/unim1012-netizen/humanities-paper-xray",
+      role: "独立开发者",
+      bullets: [],
+      tags: []
+    },
+    {
+      tier: "mini",
+      period: "2023.01 — 2024.10",
+      name: "数字技术伦理风险与化解路径研究",
+      desc: "100+ 篇文献梳理、2 万字报告，设专章讨论算法偏见与透明度；挑战杯全国大学生课外学术科技作品竞赛国家级二等奖。",
+      url: "",
+      role: "主要负责人",
+      bullets: [],
+      tags: []
+    }
+  ],
+  campus: [
+    { period: "2024.09 — 2025.09", company: "武汉大学校级社团「英语街」", role: "主席", desc: "", bullets: [], tags: [] },
+    { period: "2023.07 — 至今", company: "武汉大学辩论队", role: "队长", desc: "", bullets: [], tags: [] }
+  ],
+  skills: [
+    { group: "用户研究", items: ["用户旅程拆解", "反馈收集与分层", "MoSCoW 定级", "竞品分析"] },
+    { group: "需求与文档", items: ["PRD 撰写", "需求拆解", "验收口径", "版本与迭代管理"] },
+    { group: "AI 与工程", items: ["Coze 工作流 / Agent 编排", "提示词工程", "SwiftUI", "Python / AppleScript", "Git / GitHub"] },
+    { group: "语言", items: ["大学英语六级", "普通话一级乙等"] }
+  ],
+  honors: [
+    "国家奖学金",
+    "挑战杯全国大学生课外学术科技作品竞赛 国家级二等奖",
+    "武汉大学优秀毕业生"
+  ]
+}/*__DATA_END__*/;
+
+var DATA;
+
+/* ===================== 工具 ===================== */
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function tagsHtml(tags){
+  if (!tags || !tags.length) return "";
+  return '<div class="tags">' + tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("") + '</div>';
+}
+function pointsHtml(bullets){
+  if (!bullets || !bullets.length) return "";
+  return '<ul class="points">' + bullets.map(function(b){
+    return '<li>' + esc(b) + '</li>';
+  }).join("") + '</ul>';
+}
+function ghUrl(){
+  var s = (DATA.social||[]).filter(function(x){return /github/i.test(x.label||"") && x.url;})[0];
+  return s ? s.url : "";
+}
+
+/* ===================== 渲染 ===================== */
+function renderRailEdu(){
+  var edu = (DATA.education||[]).map(function(e){
+    return '<li><b>' + esc(e.school) + '</b>' + esc(e.major) + ' · ' + esc(e.degree) +
+      '<em>' + esc(e.period) + '</em></li>';
+  }).join("");
+  if (!edu) return "";
+  return '<div class="rail-edu"><h4>教育</h4><ul>' + edu + '</ul></div>';
+}
+
+function renderRailSkills(){
+  var k = [];
+  (DATA.skills||[]).forEach(function(s){
+    (s.items||[]).slice(0,1).forEach(function(it){ k.push(it); });
+  });
+  if (!k.length) return "";
+  return '<div class="rail-skills"><h4>能力</h4><p>' + esc(k.join(" · ")) + '</p></div>';
+}
+
+function renderRail(){
+  var m = DATA.meta;
+  var mail = m.email
+    ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>'
+    : "";
+  var gh = ghUrl();
+  document.getElementById("rail").innerHTML =
+    '<div class="kicker"><i></i>' + esc(m.location) + '</div>' +
+    '<div class="kicker-sub">' + esc(m.avail||"") + '</div>' +
+    '<h1>' + esc(m.name) + '</h1>' +
+    '<div class="role">' + esc(m.title) + '</div>' +
+    '<p class="intro">' + esc(m.intro) + '</p>' +
+    '<nav class="rail-nav">' +
+      '<a href="#work"><i></i>实习经历</a>' +
+      '<a href="#projects"><i></i>项目与作品</a>' +
+      '<a href="#foot"><i></i>联系</a>' +
+    '</nav>' +
+    renderRailEdu() +
+    renderRailSkills() +
+    '<div class="rail-foot">' +
+      mail +
+      (gh ? '<a href="' + esc(gh) + '" target="_blank" rel="noopener">GitHub ↗</a>' : "") +
+      '<button class="edit-link" id="navEdit">编辑内容</button>' +
+    '</div>';
+  document.title = m.name + " · " + m.title;
+  if (IS_PUBLIC) {
+    var ed = document.getElementById("navEdit"); if (ed) ed.remove();
+  }
+}
+
+function renderWork(){
+  var ex = (DATA.experience||[])[0];
+  var box = document.getElementById("work");
+  if (!ex) { box.innerHTML = ""; return; }
+  var metrics = (ex.metrics||[]).length
+    ? '<div class="metrics">' + ex.metrics.map(function(m){
+        return '<div><b>' + esc(m.b) + '</b><span>' + esc(m.s) + '</span></div>';
+      }).join("") + '</div>'
+    : "";
+  box.innerHTML =
+    '<div class="eyebrow">01 / Experience</div>' +
+    '<h2>实习经历</h2>' +
+    '<div class="sec-note">独立评测 → 转入产品团队</div>' +
+    '<div class="job">' +
+      '<div class="job-top"><h3>' + esc(ex.project || ex.role) + '</h3>' +
+        '<span class="period">' + esc(ex.period) + '</span></div>' +
+      '<div class="job-meta">' + esc(ex.role) + ' · ' + esc(ex.company) + '</div>' +
+      '<p class="lead">' + esc(ex.desc||"") + '</p>' +
+      metrics +
+      pointsHtml(ex.bullets) +
+      tagsHtml(ex.tags) +
+    '</div>';
+}
+
+function renderExtras(){
+  var honors = (DATA.honors||[]).join(' · ');
+  var campus = (DATA.campus||[]).map(function(c){ return c.company + ' ' + c.role; }).join(' · ');
+  if (!honors && !campus) return '';
+  return '<div class="extras">' +
+    (honors ? '<div><span>荣誉</span>' + esc(honors) + '</div>' : '') +
+    (campus ? '<div><span>校园</span>' + esc(campus) + '</div>' : '') +
+  '</div>';
+}
+
+function sectionsHtml(sections){
+  if (!sections || !sections.length) return "";
+  return sections.map(function(sec){
+    return '<div class="p-sec"><b>' + esc(sec.label) + '</b><p>' + esc(sec.text) + '</p></div>';
+  }).join("");
+}
+function actionsHtml(p){
+  var out = "";
+  if (p.url) {
+    out += '<a class="p-link" href="' + esc(p.url) + '" target="_blank" rel="noopener">GitHub 仓库 ↗</a>';
+  }
+  return out;
+}
+
+function renderProjects(){
+  var main = (DATA.projects||[]).filter(function(p){ return p.tier !== "mini"; });
+  var mini = (DATA.projects||[]).filter(function(p){ return p.tier === "mini"; });
+
+  var cards = main.map(function(p){
+    var metrics = (p.metrics||[]).length
+      ? '<div class="metrics">' + p.metrics.map(function(m){
+          return '<div><b>' + esc(m.b) + '</b><span>' + esc(m.s) + '</span></div>';
+        }).join("") + '</div>'
+      : "";
+
+    return '<article class="proj">' +
+      '<div class="proj-top"><h3>' + esc(p.name) + '</h3>' +
+        '<div class="p-side"><span class="proj-period">' + esc(p.period) + '</span>' +
+        (p.detail ? '<a class="p-mini" href="' + esc(p.detail) + '" target="_blank" rel="noopener">预览详情 ↗</a>' : '') +
+        '</div></div>' +
+      '<div class="proj-role">' + esc(p.role||"") + '</div>' +
+      (p.desc ? '<p class="proj-desc">' + esc(p.desc||"") + '</p>' : '') +
+      sectionsHtml(p.sections) +
+      metrics +
+      pointsHtml(p.bullets) +
+      '<div class="proj-foot">' + tagsHtml(p.tags) + actionsHtml(p) + '</div>' +
+    '</article>';
+  }).join("");
+
+  var rows = mini.map(function(p){
+    return '<li>' +
+      '<div><b class="t-name">' + esc(p.name) + '</b>' +
+        '<span class="t-desc">' + esc(p.desc||"") + '</span></div>' +
+      (p.url
+        ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">GitHub ↗</a>'
+        : '<span class="none">论文项目</span>') +
+    '</li>';
+  }).join("");
+
+  document.getElementById("projects").innerHTML =
+    '<div class="eyebrow">02 / Projects</div>' +
+    '<h2>项目与作品</h2>' +
+    '<div class="sec-note">两个完整产品，其余是小工具</div>' +
+    '<div class="proj-grid">' + cards + '</div>' +
+    '<div class="tool-head"><h3>其他小工具</h3><span>设计与实现由本人完成，均已开源</span></div>' +
+    '<ul class="tools">' + rows + '</ul>' +
+    renderExtras();
+}
+
+function renderFooter(){
+  var m = DATA.meta, gh = ghUrl();
+  document.getElementById("foot").innerHTML =
+    '<div class="foot">' +
+      '<b>' + esc(m.name) + '</b>' +
+      (m.email ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' : "") +
+      (gh ? '<a href="' + esc(gh) + '" target="_blank" rel="noopener">GitHub</a>' : "") +
+      '<span class="copy">© ' + new Date().getFullYear() + '</span>' +
+    '</div>';
+}
+
+function renderAll(){
+  renderRail(); renderWork(); renderProjects(); renderFooter();
+  initScrollSpy();
+}
+
+function updateSpy(){
+  var links = [].slice.call(document.querySelectorAll(".rail-nav a"));
+  if (!links.length) return;
+  var y = window.scrollY + window.innerHeight * 0.28;
+  var current = null;
+  links.forEach(function(a){
+    var el = document.querySelector(a.getAttribute("href"));
+    if (el && el.offsetTop <= y) current = a;
+  });
+  links.forEach(function(a){ a.classList.toggle("active", a === current); });
+}
+function initScrollSpy(){
+  if (window.__spyBound) { updateSpy(); return; }
+  window.__spyBound = true;
+  window.addEventListener("scroll", updateSpy, { passive: true });
+  window.addEventListener("resize", updateSpy);
+  updateSpy();
+}
+
+function initFavicon(){
+  try {
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
+      "<rect width='64' height='64' rx='12' fill='%231F5C4B'/>" +
+      "<text x='32' y='43' font-size='32' font-family='serif' fill='%23F7F5EF' text-anchor='middle'>" +
+      esc(DATA.meta.name.charAt(0)) + "</text></svg>";
+    var link = document.createElement("link");
+    link.rel = "icon"; link.type = "image/svg+xml";
+    link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+    document.head.appendChild(link);
+  } catch(e){}
+}
+
+/* ===================== 浏览器内编辑 ===================== */
+var STORE_KEY = "personal-site-data-v8";
+/* 本地打开（file://）才启用编辑与本地存档；线上发布时不显示编辑入口 */
+var IS_PUBLIC = location.protocol !== "file:";
+
+function loadData(){
+  if (IS_PUBLIC) { DATA = JSON.parse(JSON.stringify(DEFAULT_DATA)); return; }
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) { DATA = JSON.parse(raw); return; }
+  } catch(e){}
+  DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveData(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); return true; }
+  catch(e){ return false; }
+}
+
+function field(label, path, value, opts){
+  opts = opts || {};
+  var val = value == null ? "" : value;
+  var body = opts.textarea
+    ? '<textarea class="f-input" data-path="' + path + '" rows="' + (opts.rows||3) + '" placeholder="' + esc(opts.ph||"") + '">' + esc(val) + '</textarea>'
+    : '<input class="f-input" data-path="' + path + '" value="' + esc(val) + '" placeholder="' + esc(opts.ph||"") + '">';
+  return '<div class="f-group"><label class="f-label">' + label + '</label>' + body + '</div>';
+}
+function listField(label, path, arr, opts){
+  opts = opts || {};
+  return '<div class="f-group"><label class="f-label">' + label + '</label>' +
+    '<textarea class="f-input" data-path="' + path + '" rows="' + (opts.rows||4) + '" placeholder="' + esc(opts.ph||"") + '">' +
+    esc(arr.join("\n")) + '</textarea></div>';
+}
+function tagField(label, path, arr){
+  return '<div class="f-group"><label class="f-label">' + label + '</label>' +
+    '<textarea class="f-input" data-path="' + path + '" rows="2" placeholder="多个标签用逗号分隔">' +
+    esc(arr.join("，")) + '</textarea></div>';
+}
+
+function formCard(secKey, title, i, body){
+  return '<div class="f-card">' +
+    '<div class="f-card-head"><span>' + title + '</span>' +
+    '<button type="button" class="f-del" data-act="del" data-sec="' + secKey + '" data-i="' + i + '">删除</button></div>' +
+    body +
+  '</div>';
+}
+
+function renderEditor(){
+  var m = DATA.meta;
+  var html = "";
+  html += '<div class="f-hint">修改后点「保存修改」，页面立即更新并保存在本机浏览器；点「导出 HTML 文件」可下载一份带最新数据的新网页。项目分「完整项目」与「小工具」两类，靠 tier 字段区分：main 完整展示，mini 只列一行。</div>';
+
+  html += '<div class="f-sec">基本信息</div>';
+  html += field("姓名", "meta.name", m.name);
+  html += field("目标岗位（首屏）", "meta.title", m.title, {ph:"AI 产品经理实习 · 用户研究与产品迭代"});
+  html += field("可实习时间（首屏标签）", "meta.avail", m.avail, {ph:"2027 寒假 / 暑期可实习"});
+  html += field("所在地", "meta.location", m.location);
+  html += field("邮箱（留空则不显示）", "meta.email", m.email);
+  html += field("简介（首屏一句）", "meta.intro", m.intro, {textarea:true, rows:3});
+
+  html += '<div class="f-sec">教育背景</div>';
+  html += DATA.education.map(function(ed, i){
+    return formCard("education", "第 " + (i+1) + " 段教育", i,
+      field("时间", "education[" + i + "].period", ed.period, {ph:"2020.09 — 2024.06"}) +
+      field("学校", "education[" + i + "].school", ed.school) +
+      field("专业", "education[" + i + "].major", ed.major) +
+      field("学历", "education[" + i + "].degree", ed.degree, {ph:"本科 · 学士学位"}) +
+      field("一句话说明", "education[" + i + "].desc", ed.desc, {textarea:true, rows:2}) +
+      listField("亮点（每行一条）", "education[" + i + "].highlights", ed.highlights||[]));
+  }).join("");
+  html += '<button type="button" class="f-add" data-act="add" data-sec="education">+ 添加一段教育经历</button>';
+
+  html += '<div class="f-sec">实习经历</div>';
+  html += DATA.experience.map(function(ex, i){
+    return formCard("experience", "第 " + (i+1) + " 段实习", i,
+      field("时间", "experience[" + i + "].period", ex.period, {ph:"2026.03 — 2026.05"}) +
+      field("项目 / 产品名（留空则用职位作标题）", "experience[" + i + "].project", ex.project || "", {ph:"ERS-Link 产品体验优化"}) +
+      field("公司 / 团队", "experience[" + i + "].company", ex.company) +
+      field("职位", "experience[" + i + "].role", ex.role) +
+      field("一句话说明", "experience[" + i + "].desc", ex.desc, {textarea:true, rows:2}) +
+      listField("工作内容（每行一条）", "experience[" + i + "].bullets", ex.bullets||[]) +
+      tagField("标签", "experience[" + i + "].tags", ex.tags||[]));
+  }).join("");
+  html += '<button type="button" class="f-add" data-act="add" data-sec="experience">+ 添加一段实习经历</button>';
+
+  html += '<div class="f-sec">项目经历</div>';
+  html += DATA.projects.map(function(p, i){
+    return formCard("projects", "第 " + (i+1) + " 个项目", i,
+      field("项目名称", "projects[" + i + "].name", p.name) +
+      field("时间", "projects[" + i + "].period", p.period, {ph:"2023.01 — 2024.10"}) +
+      field("角色 / 职责", "projects[" + i + "].role", p.role) +
+      field("项目介绍", "projects[" + i + "].desc", p.desc, {textarea:true, rows:3}) +
+      listField("核心成果（每行一条）", "projects[" + i + "].bullets", p.bullets||[]) +
+      tagField("标签", "projects[" + i + "].tags", p.tags||[]));
+  }).join("");
+  html += '<button type="button" class="f-add" data-act="add" data-sec="projects">+ 添加一个项目</button>';
+
+  html += '<div class="f-sec">校园经历</div>';
+  html += DATA.campus.map(function(c, i){
+    return formCard("campus", "第 " + (i+1) + " 段校园经历", i,
+      field("时间", "campus[" + i + "].period", c.period) +
+      field("组织 / 团队", "campus[" + i + "].company", c.company) +
+      field("职位", "campus[" + i + "].role", c.role) +
+      field("一句话说明", "campus[" + i + "].desc", c.desc, {textarea:true, rows:2}) +
+      listField("工作内容（每行一条）", "campus[" + i + "].bullets", c.bullets||[]) +
+      tagField("标签", "campus[" + i + "].tags", c.tags||[]));
+  }).join("");
+  html += '<button type="button" class="f-add" data-act="add" data-sec="campus">+ 添加一段校园经历</button>';
+
+  html += '<div class="f-sec">技能</div>';
+  html += DATA.skills.map(function(s, i){
+    return formCard("skills", "技能分组 " + (i+1), i,
+      field("分组名称", "skills[" + i + "].group", s.group) +
+      tagField("技能（逗号分隔）", "skills[" + i + "].items", s.items||[]));
+  }).join("");
+  html += '<button type="button" class="f-add" data-act="add" data-sec="skills">+ 添加一个技能分组</button>';
+
+  html += '<div class="f-sec">个人荣誉（可留空整段）</div>';
+  html += listField("每行一条，留空则整段隐藏", "honors", DATA.honors||[]);
+
+  html += '<div class="f-sec">联系方式</div>';
+  html += DATA.social.map(function(s, i){
+    return formCard("social", "联系渠道 " + (i+1), i,
+      field("名称", "social[" + i + "].label", s.label) +
+      field("链接", "social[" + i + "].url", s.url, {ph:"mailto:… 或 https://…"}));
+  }).join("");
+  html += '<button type="button" class="f-add" data-act="add" data-sec="social">+ 添加一个联系渠道</button>';
+
+  document.getElementById("editorBody").innerHTML = html;
+}
+
+function setByPath(obj, path, value){
+  var keys = path.replace(/\[(\d+)\]/g, ".$1").split(".");
+  var o = obj;
+  for (var i = 0; i < keys.length - 1; i++){
+    if (o[keys[i]] == null) o[keys[i]] = {};
+    o = o[keys[i]];
+  }
+  var last = keys[keys.length - 1];
+  if (Array.isArray(o[last]) && typeof value === "string") {
+    o[last] = value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
+  } else {
+    o[last] = value;
+  }
+}
+function splitComma(str){
+  return String(str||"").split(/[,，]/).map(function(x){return x.trim();}).filter(Boolean);
+}
+
+function blankItem(sec){
+  if (sec === "education") return {period:"",school:"",major:"",degree:"",desc:"",highlights:[]};
+  if (sec === "experience") return {period:"",company:"",role:"",desc:"",bullets:[],tags:[]};
+  if (sec === "projects") return {period:"",name:"",role:"",desc:"",bullets:[],tags:[]};
+  if (sec === "campus") return {period:"",company:"",role:"",desc:"",bullets:[],tags:[]};
+  if (sec === "skills") return {group:"",items:[]};
+  if (sec === "social") return {label:"",url:""};
+  return null;
+}
+
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+}
+
+function openEditor(){
+  document.getElementById("editor").classList.add("open");
+  document.getElementById("editor").setAttribute("aria-hidden","false");
+  renderEditor();
+}
+function closeEditor(){
+  document.getElementById("editor").classList.remove("open");
+  document.getElementById("editor").setAttribute("aria-hidden","true");
+}
+
+function initEditor(){
+  var editor = document.getElementById("editor");
+  var body = document.getElementById("editorBody");
+
+  document.getElementById("navEdit").addEventListener("click", openEditor);
+  document.getElementById("fab").addEventListener("click", openEditor);
+  document.getElementById("editorClose").addEventListener("click", closeEditor);
+
+  body.addEventListener("input", function(e){
+    var el = e.target.closest("[data-path]");
+    if (!el) return;
+    var path = el.getAttribute("data-path");
+    var last = path.split(".").pop();
+    if (last === "tags" || last === "items") {
+      setByPath(DATA, path, splitComma(el.value));
+    } else {
+      setByPath(DATA, path, el.value);
+    }
+  });
+
+  body.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-act");
+    var sec = btn.getAttribute("data-sec");
+    var i = parseInt(btn.getAttribute("data-i") || "-1", 10);
+    if (act === "add") { DATA[sec].push(blankItem(sec)); renderEditor(); }
+    if (act === "del") { DATA[sec].splice(i, 1); renderEditor(); }
+  });
+
+  document.getElementById("btnSave").addEventListener("click", function(){
+    if (saveData()) {
+      renderAll();
+      toast("已保存，刷新页面也不会丢失");
+    } else {
+      toast("浏览器存储不可用，请用「导出 HTML 文件」保存");
+    }
+  });
+
+  document.getElementById("btnReset").addEventListener("click", function(){
+    try { localStorage.removeItem(STORE_KEY); } catch(e){}
+    DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    renderAll(); renderEditor();
+    toast("已恢复为示例数据");
+  });
+
+  document.getElementById("btnExport").addEventListener("click", function(){
+    var json = JSON.stringify(DATA).replace(/<\//g, "<\\/");
+    var start = "/*__DATA_START__*/", end = "/*__DATA_END__*/";
+    var src = document.documentElement.outerHTML;
+    var i = src.indexOf(start), j = src.indexOf(end);
+    if (i < 0 || j < 0) { toast("导出失败：找不到数据标记"); return; }
+    j += end.length;
+    var out = src.slice(0, i) + start + json + end + src.slice(j);
+    var blob = new Blob([out], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (DATA.meta.name || "个人主页") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    toast("已导出：包含你最新修改的网页文件");
+  });
+}
+
+/* ===================== 启动 ===================== */
+loadData();
+renderAll();
+initFavicon();
+if (IS_PUBLIC) {
+  var fab = document.getElementById("fab"); if (fab) fab.remove();
+  var editorEl = document.getElementById("editor"); if (editorEl) editorEl.remove();
+} else {
+  initEditor();
+}
+</script>
+</body>
+</html>
